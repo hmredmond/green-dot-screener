@@ -133,6 +133,11 @@ def main():
     for j in jobs:
         if j[2]: print("no intraday data:", j[2])
     srows = sorted((x[0] for x in tim), key=lambda r: -r["t"]); ssum = summary(tim, fine) if tim else None
+    spy = next(x[1] for x in tim if x[0]["sym"] == "SPY") if any(x[0]["sym"] == "SPY" for x in tim) else None
+    if spy:                                                    # daily closes, for the Watching tab
+        close = lambda e: dict(zip(e["ks"], (p[-1] for p in e["P"])))
+        cl = {x[0]["sym"]: close(x[1]) for x in tim}
+        (HERE / "report_daily.js").write_text("window.DAILY=" + json.dumps(dict(days=spy["ks"], c={s: [c.get(d) for d in spy["ks"]] for s, c in cl.items()}), separators=(",", ":")) + ";")
     data = dict(chg=changes(rows, days[-1]), srows=srows, ssum=ssum, rows=rows, ev=ev, base=base, skipped=bad, at=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
     page = (HERE / "report_template.html").read_text()
     (HERE / "report.html").write_text(page.replace("/*DATA*/null", json.dumps(data).replace("<", "\\u003c")))

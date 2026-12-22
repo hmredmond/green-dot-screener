@@ -63,11 +63,15 @@ dialog{width:min(1100px,calc(100vw - 24px));max-height:calc(100vh - 32px);overfl
 .brand{display:flex;align-items:center;gap:18px}.logo{width:64px;height:64px;flex:none;border-radius:15px;box-shadow:0 0 0 1px rgba(255,255,255,.18)}header p b{font-weight:600;color:#fff}@media(max-width:560px){.logo{width:48px;height:48px}.brand{padding-right:84px}}
 .px{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 #can{margin:10px 0 0;max-width:85ch}
+:root[data-theme=light]{--star:#b7791f}:root[data-theme=dark]{--star:#fbbf24}
+.st{all:unset;cursor:pointer;color:var(--text2);font-size:17px;line-height:1;padding:3px 4px;vertical-align:-1px}.st.on{color:var(--star)}.st:hover{color:var(--star)}.st:focus-visible{outline:3px solid var(--accent);border-radius:4px}
+#wh{font-size:18px;font-weight:600;margin:12px 0}#wt td{vertical-align:top}#wt input,#wt textarea{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 8px;font-size:13px}#wt textarea{display:block;margin-top:6px;width:150px;resize:vertical;font-family:inherit}
+.ck{display:flex;justify-content:space-between;gap:12px;font-size:13px;line-height:1.55}.ck span{color:var(--text2)}.ck small{display:inline}
 </style></head><body>
 <button id="theme">Dark</button>
 <header><div class="wrap brand"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#2a4fd0"/><path d="M9 19L21 44L34 29L42 36L55 14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="45" r="9" fill="#4ade80" stroke="#2a4fd0" stroke-width="3"/></svg><div><h1>Green-dot screener</h1><p id="sub"></p></div></div></header>
 <main class="wrap">
-<div class="tabs" role="tablist"><button role="tab" id="t0" aria-controls="p0" aria-selected="true">Today</button><button role="tab" id="t1" aria-controls="p1" aria-selected="false">Green dots</button><button role="tab" id="t2" aria-controls="p2" aria-selected="false">Time of day</button><button role="tab" id="t3" aria-controls="p3" aria-selected="false">Buy and sell grid</button><button role="tab" id="t4" aria-controls="p4" aria-selected="false">Top 10</button></div>
+<div class="tabs" role="tablist"><button role="tab" id="t0" aria-controls="p0" aria-selected="true">Today</button><button role="tab" id="t1" aria-controls="p1" aria-selected="false">Green dots</button><button role="tab" id="t2" aria-controls="p2" aria-selected="false">Time of day</button><button role="tab" id="t3" aria-controls="p3" aria-selected="false">Buy and sell grid</button><button role="tab" id="t4" aria-controls="p4" aria-selected="false">Top 10</button><button role="tab" id="t5" aria-controls="p5" aria-selected="false">Watching</button></div>
 <div id="p0" role="tabpanel" aria-labelledby="t0">
 <section class="card pad"><p class="hint" id="hd0" style="margin:0"></p><h2 id="hl"></h2><p class="hint" id="mk"></p><p id="old" hidden></p><ol id="todo"></ol></section>
 <section class="card pad"><h2>What I own</h2><p class="hint">Add your tickers to see their signals here. The list is saved only in this browser and never leaves it.</p>
@@ -122,6 +126,11 @@ dialog{width:min(1100px,calc(100vw - 24px));max-height:calc(100vh - 32px);overfl
 <div class="legend"><span><i class="kbar"></i>Average gain, whole period</span><span><i class="kd h1"></i>First half</span><span><i class="kd h2"></i>Second half</span></div>
 <div class="scroll"><table id="kt"></table></div></section>
 <section class="card pad"><h2>Do past winners keep winning?</h2><p class="hint" id="kw"></p><div id="kp"></div></section></div>
+<div id="p5" role="tabpanel" aria-labelledby="t5" hidden><section class="card pad"><h2>What happened after I starred it?</h2>
+<p class="hint">Press the star beside any ticker to start watching it from today. Change the date to look back from an earlier day.</p>
+<p id="wh" aria-live="polite"></p><div class="scroll"><table id="wt"></table></div>
+<div class="bar" style="margin:16px 0 0"><button id="wb">Save a backup</button><button id="wr">Restore a backup</button><input type="file" id="wf" accept=".json" hidden></div>
+<p class="hint" style="margin:12px 0 0">Stars, dates and notes are kept only in this browser, so other devices will not show them and clearing your browsing data deletes them. Save a backup now and then. Prices are daily closes in US dollars, without fees or dividends.</p></section></div>
 </main>
 <dialog id="cd" aria-labelledby="ct"><div class="ch"><div><h2 id="ct"></h2><p class="hint" id="cs" style="margin:0"></p></div><button id="cc" aria-label="Close chart">Close</button></div>
 <div class="bar" id="cy" style="margin:12px 0"><button data-y="1">1 year</button><button data-y="3">3 years</button><button data-y="5">5 years</button><button id="cta" aria-pressed="true">Analyst targets</button><button id="cg2">Buy and sell times</button></div>
@@ -131,7 +140,10 @@ dialog{width:min(1100px,calc(100vw - 24px));max-height:calc(100vh - 32px);overfl
 <script>
 const lk=s=>`<button class="lk" data-go="${esc(s)}" title="Open chart">${esc(s)}</button>`;
 const D=/*DATA*/null,$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const pr=v=>'$'+v.toLocaleString('en-GB',v<1?{maximumSignificantDigits:4}:{minimumFractionDigits:2,maximumFractionDigits:2}),PX=Object.fromEntries(D.rows.map(r=>[r.sym,r.price])),px=s=>PX[s]==null?'':`<span class="px">${pr(PX[s])}</span>`;
+const pr=v=>'$'+v.toLocaleString('en-GB',v<1?{maximumSignificantDigits:4}:{minimumFractionDigits:2,maximumFractionDigits:2}),PX=Object.fromEntries(D.rows.map(r=>[r.sym,r.price])),px=s=>PX[s]==null?'':`<span class="px">${pr(PX[s])}</span> ${star(s)}`;
+const mem={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+let WL=mem.get('watch')||{};
+const star=s=>{const w=WL[s];return `<button class="st${w?' on':''}" data-star="${esc(s)}" aria-pressed="${!!w}" aria-label="${w?'Stop watching':'Watch'} ${esc(s)}" title="${w?'Watching since '+day(w.d):'Watch from today'}">${w?'★':'☆'}</button>`};
 const pc=v=>v==null?'–':(v>=0?'+':'−')+Math.abs(v*100).toFixed(1)+'%',cl=v=>v==null?'':v>=0?'up':'down';
 const day=s=>new Date(s+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 const wk=n=>n+(n==1?' week':' weeks'),rank={BUY:0,SELL:1,WATCH:2,IGNORE:3},cap=s=>s[0]+s.slice(1).toLowerCase();
@@ -207,7 +219,7 @@ async function check(){
  $('ckw').hidden=false;ckdraw()}
 $('ck').onsubmit=e=>{e.preventDefault();check()};$('dir').onchange=()=>{$('oth').textContent=$('dir').value>0?'buy back':'sell'};
 $('ckh').onclick=e=>{const b=e.target.closest('button');if(b){const i=+b.dataset.i;cd=ci==i?-cd:-1;ci=i;ckdraw();$('ckh').querySelector(`[data-i="${i}"]`).focus()}};
-const tab=n=>{for(const i of [0,1,2,3,4]){$('p'+i).hidden=i!=n;$('t'+i).setAttribute('aria-selected',i==n)}};
+const tab=n=>{for(const i of [0,1,2,3,4,5]){$('p'+i).hidden=i!=n;$('t'+i).setAttribute('aria-selected',i==n)}};
 $('t1').onclick=()=>tab(1);$('t2').onclick=()=>{tab(2);if(!T)check()};sdraw();
 let G=[],gsel=null;
 $('gt').innerHTML=D.rows.map(r=>r.sym).sort().map(s=>`<option value="${esc(s)}"${s=='NVDA'?' selected':''}>${esc(s)}${names[s]?' – '+esc(names[s]):''}</option>`).join('');
@@ -294,14 +306,41 @@ function today(now=new Date()){
  $('nf').innerHTML=few(fm,r=>item(r,`<small>Wave</small> ${r.wave.toFixed(0)}`),'None forming.');
 }
 $('of').onsubmit=e=>{e.preventDefault();const v=[...new Set($('oi').value.toUpperCase().split(/[\s,;]+/).filter(Boolean))];try{localStorage.setItem('own',JSON.stringify(v))}catch{}$('oi').value=v.join(', ');today()};
+const saveW=()=>{if(!mem.set('watch',WL))alert('This browser is blocking saved data, so stars will be lost when you close the page.');document.querySelectorAll('[data-star]').forEach(b=>{b.outerHTML=star(b.dataset.star)});if(!$('p5').hidden)watch();if($('cd').open)drawC()};
+const ukDay=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Europe/London'});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-star]');if(!b)return;const s=b.dataset.star,r=R[s];
+ if(WL[s]){if(!confirm(`Stop watching ${s}? This deletes its date and note.`))return;delete WL[s]}else WL[s]={d:ukDay(),p:r.price,spy:R.SPY?.price,g:r.sig,n:''};saveW()});
+const loadD=()=>new Promise((ok,no)=>{if(window.DAILY)return ok();const s=document.createElement('script');s.src='report_daily.js';s.onload=()=>ok();s.onerror=no;document.head.append(s)});
+function hist(s){if(DAILY.c[s])return {d:DAILY.days,c:DAILY.c[s]};const C=CHARTS[s];return C?{d:C.w.slice(0,C.n).map(w=>plus(wd(w),4)),c:C.c.slice(0,C.n)}:{d:[],c:[]}}
+const at=(H,d)=>{let i=H.d.length-1;while(i>=0&&(H.d[i]>d||H.c[i]==null))i--;return i<0?null:H.c[i]};
+function sigAt(s,d){const C=CHARTS[s];if(!C)return null;let n=0;while(n<C.n&&plus(wd(C.w[n]),s.endsWith('-USD')?7:5)<=d)n++;if(!n)return null;const g=Math.max(-9,...C.g.filter(i=>i<n)),r=Math.max(-9,...C.r.filter(i=>i<n));return n-1-g<2&&g>r?'BUY':n-1-r<2&&r>g?'SELL':C.b[n-1]<=-40?'WATCH':'IGNORE'}
+async function watch(){
+ const k=Object.keys(WL).sort((a,b)=>WL[b].d<WL[a].d?-1:WL[b].d>WL[a].d?1:a<b?-1:1);if(!k.length){$('wh').textContent='Nothing starred yet.';$('wt').innerHTML='';return}
+ try{await Promise.all([loadD(),loadC()])}catch{$('wh').textContent='Could not load price history. Keep report_daily.js and report_charts.js in the same folder as this report.';return}
+ const td=ukDay(),end=DAILY.days[DAILY.days.length-1],SH=hist('SPY'),res=[],pv=v=>`<b class="${cl(v)}">${pc(v)}</b>`;
+ const rows=k.map(s=>{const w=WL[s],r=R[s];if(!r)return `<tr><td class="nm"><b>${esc(s)}</b> ${star(s)}</td><td colspan="5">No longer in the scan</td></tr>`;
+  const H=hist(s),h=at(H,w.d),split=h!=null&&w.p&&w.d<=end&&(h/w.p>1.5||h/w.p<.67),p=!w.e&&w.p&&!split?w.p:h,sp=!w.e&&w.spy?w.spy:at(SH,w.d),g=w.e?sigAt(s,w.d):w.g;
+  const ch=p?r.price/p-1:null,sc=sp&&R.SPY?R.SPY.price/sp-1:null;if(ch!=null)res.push([ch,sc]);
+  let hi=null,lo=null;H.d.forEach((d,i)=>{const c=H.c[i];if(d>w.d&&c!=null){if(!hi||c>hi[0])hi=[c,d];if(!lo||c<lo[0])lo=[c,d]}});
+  const step=[[7,'1 week'],[28,'4 weeks'],[91,'13 weeks']].map(([n,l])=>{const t=plus(w.d,n),c=t<=end&&at(H,t);return `<div class="ck"><span>${l}</span>${c&&p?pv(c/p-1):`<small>due ${sh(t)}</small>`}</div>`}).join('');
+  const ex=x=>x&&p?`${pc(x[0]/p-1)} <small>${sh(x[1])}</small>`:'–',C=CHARTS[s],ds=C?[...C.g.map(i=>[i,'Green']),...C.r.map(i=>[i,'Red'])].filter(([i])=>i<C.n&&plus(wd(C.w[i]),4)>w.d).sort((a,b)=>b[0]-a[0]):[];
+  return `<tr><td class="nm">${lk(s)} ${px(s)}<small>${esc(names[s]||'')}</small></td><td><input type="date" data-wd="${esc(s)}" value="${w.d}" min="${H.d[0]||''}" max="${td}" aria-label="Date for ${esc(s)}"><small>${p?'at '+pr(p):'No price that far back'}</small><textarea data-wn="${esc(s)}" rows="2" maxlength="300" placeholder="Why I starred it" aria-label="Note for ${esc(s)}">${esc(w.n||'')}</textarea></td><td class="num">${pv(ch)}<small>S&amp;P 500 ${pc(sc)}</small></td><td>${step}</td><td><div class="ck"><span>Best</span>${ex(hi)}</div><div class="ck"><span>Worst</span>${ex(lo)}</div></td><td>${g?`<span class="sig ${g}">${cap(g)}</span> to `:''}<span class="sig ${r.sig}">${cap(r.sig)}</span>${ds.length?`<small>${ds.slice(0,2).map(([i,t])=>t+' dot '+sh(wd(C.w[i]))).join('<br>')}</small>`:'<small>No dots since</small>'}</td></tr>`}).join('');
+ $('wt').innerHTML='<thead><tr><th>Ticker</th><th>Watching since, and why</th><th class="num">Change so far</th><th>How it went after</th><th>Best and worst close</th><th>Signal then and now</th></tr></thead><tbody>'+rows+'</tbody>';
+ const av=i=>{const v=res.map(x=>x[i]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+ $('wh').textContent=`${res.filter(x=>x[0]>0).length} of ${res.length} up since you starred ${res.length==1?'it':'them'}. Average ${pc(av(0))}, against ${pc(av(1))} for the S&P 500 over the same dates.`}
+$('wt').addEventListener('change',e=>{const t=e.target,a=t.dataset.wd,b=t.dataset.wn;if(a){if(!t.value||t.value>ukDay()||(t.min&&t.value<t.min)){t.value=WL[a].d;return}WL[a].d=t.value;WL[a].e=true;saveW()}else if(b){WL[b].n=t.value;mem.set('watch',WL)}});
+$('wb').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({watch:WL,own:own()},null,1)],{type:'application/json'}));a.download=`green-dot-watchlist-${ukDay()}.json`;a.click()};
+$('wr').onclick=()=>$('wf').click();$('wf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text()),n={};for(const[s,w]of Object.entries(j.watch))if(/^[A-Z0-9.-]{1,12}$/.test(s)&&/^\d{4}-\d\d-\d\d$/.test(w.d))n[s]={d:w.d,p:+w.p||null,spy:+w.spy||null,g:['BUY','SELL','WATCH','IGNORE'].includes(w.g)?w.g:null,n:String(w.n||'').slice(0,300),e:!!w.e};
+ if(!confirm(`Add ${plural(Object.keys(n).length,'ticker')} from this backup? Tickers you already watch keep their current dates.`))return;WL={...n,...WL};saveW()}catch{alert('That file is not a watchlist backup.')}};
+$('t5').onclick=()=>{tab(5);watch()};
 $('oi').value=own().join(', ');$('t0').onclick=()=>tab(0);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)chart(b.dataset.go)});
 let CS=null,CY=3,CT=true;
 const loadC=()=>new Promise((ok,no)=>{if(window.CHARTS)return ok();const s=document.createElement('script');s.src='report_charts.js';s.onload=()=>ok();s.onerror=no;document.head.append(s)});
 const wd=w=>iso(new Date((w*7+4)*864e5));
-async function chart(s){CS=s;const r=R[s];$('ct').textContent=s+(names[s]?' – '+names[s]:'');$('cs').innerHTML=r?`<span class="sig ${r.sig}">${cap(r.sig)}</span> ${esc(uk(r.why))}. Price ${pr(r.price)}.`:'';$('cx').innerHTML='';$('cl').innerHTML='';$('can').textContent='';if(!$('cd').open)$('cd').showModal();
+async function chart(s){CS=s;const r=R[s];$('ct').innerHTML=esc(s+(names[s]?' – '+names[s]:''))+' '+star(s);$('cs').innerHTML=r?`<span class="sig ${r.sig}">${cap(r.sig)}</span> ${esc(uk(r.why))}. Price ${pr(r.price)}.`:'';$('cx').innerHTML='';$('cl').innerHTML='';$('can').textContent='';if(!$('cd').open)$('cd').showModal();
  try{await loadC()}catch{$('cs').textContent='Could not load charts. Keep report_charts.js in the same folder as this report.';return}drawC()}
-function drawC(){const C=CHARTS[CS];if(!C||!$('cd').open)return;
+function drawC(){const C=window.CHARTS&&CHARTS[CS];if(!C||!$('cd').open)return;
  document.querySelectorAll('#cy [data-y]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.y==CY));
  const N=C.w.length,a=Math.max(0,N-CY*52),n=N-a,W=Math.max(320,$('cx').clientWidth),L=8,Rt=62,T=26,H1=W<600?260:330,G=30,H2=130,H=T+H1+G+H2+24,A=C.t,now=C.c[N-1],PW=A&&CT?Math.round((W-L-Rt)*(W<600?.34:.2)):0,sw=(W-L-Rt-PW)/n,X=i=>L+(i-a+.5)*sw;
  let lo=Math.min(...C.l.slice(a)),hi=Math.max(...C.h.slice(a));if(PW){lo=Math.min(lo,A.l);hi=Math.max(hi,A.h)}
@@ -321,6 +360,7 @@ function drawC(){const C=CHARTS[CS];if(!C||!$('cd').open)return;
   const ly=ys.map((y,i)=>y+(i==0?-6:i==1?4:14));ly[0]=Math.min(ly[0],ly[1]-14);ly[2]=Math.max(ly[2],ly[1]+14);q.forEach((k,i)=>{const t=k[1]+' '+pr(k[0]),w=t.length*7;o+=`<text class="pl" x="${x1}" y="${ly[i]}" text-anchor="end">${t}</text>`;box.push([x1-w,ly[i]-12,x1,ly[i]+3])})}
  for(const [i,g] of mk){const x=X(i),y=g?Y(C.l[i])+10:Y(C.h[i])-10,c=g?'var(--dg)':'var(--dr)';o+=`<circle cx="${x}" cy="${y}" r="5" fill="${c}" stroke="var(--card)" stroke-width="1.5"/><circle cx="${x}" cy="${Z(g?-104:104)}" r="4" fill="${c}"/>`;
   const t=pr(C.c[i]),w=t.length*7+4,lx=Math.max(L+w/2,Math.min(W-Rt-(PW?0:w/2),x)),ly=g?y+19:y-9,b=[lx-w/2,ly-12,lx+w/2,ly+3];if(!box.some(k=>b[0]<k[2]&&b[2]>k[0]&&b[1]<k[3]&&b[3]>k[1])){box.push(b);o+=`<text class="pl" x="${lx}" y="${ly}" text-anchor="middle">${t}</text>`}}
+ if(WL[CS]){let i=N-1;while(i>a&&wd(C.w[i])>WL[CS].d)i--;if(wd(C.w[i])<=WL[CS].d)o+=`<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${H-24}" stroke="var(--star)" stroke-width="1.5"/><text class="pl" x="${X(i)}" y="${T-8}" text-anchor="${X(i)>W/2?'end':'start'}">★ ${sh(WL[CS].d)}</text>`}
  $('cx').innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Weekly price chart for ${esc(CS)} with green and red dots">${o}<line id="cv" y1="${T}" y2="${H-24}" stroke="var(--text2)" stroke-dasharray="3 3" visibility="hidden"/></svg><div id="ctip" hidden></div>`;
  $('cx').onpointermove=e=>{const b=$('cx').getBoundingClientRect(),i=Math.max(a,Math.min(N-1,a+Math.floor((e.clientX-b.left-L)/sw))),x=X(i),t=$('ctip');$('cv').setAttribute('x1',x);$('cv').setAttribute('x2',x);$('cv').setAttribute('visibility','visible');t.hidden=false;
   t.innerHTML=`<b>Week of ${day(wd(C.w[i]))}</b>${i>=C.n?' (not finished)':''}<br>Close ${pr(C.c[i])}<br>High ${pr(C.h[i])}, low ${pr(C.l[i])}${i>=s0&&C.b[i]!=null?`<br>Wave ${C.b[i]}`:''}${C.g.includes(i)?'<br><b class="up">Green dot</b>':C.r.includes(i)?'<br><b class="down">Red dot</b>':''}`;t.style.left=(x+14+t.offsetWidth>W?x-14-t.offsetWidth:x+14)+'px'};

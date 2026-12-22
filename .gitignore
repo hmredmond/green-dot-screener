@@ -5,6 +5,7 @@ report.html
 report.csv
 report_times.js
 report_charts.js
+report_daily.js
 state.json
 site/
 .DS_Store
