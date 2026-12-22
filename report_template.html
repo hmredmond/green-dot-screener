@@ -297,7 +297,7 @@ const wd=w=>iso(new Date((w*7+4)*864e5)),pr=v=>'$'+v.toLocaleString('en-GB',v<1?
 async function chart(s){CS=s;const r=R[s];$('ct').textContent=s+(names[s]?' – '+names[s]:'');$('cs').innerHTML=r?`<span class="sig ${r.sig}">${cap(r.sig)}</span> ${esc(uk(r.why))}. Price ${pr(r.price)}.`:'';$('cx').innerHTML='';$('cl').innerHTML='';if(!$('cd').open)$('cd').showModal();
  try{await loadC()}catch{$('cs').textContent='Could not load charts. Keep report_charts.js in the same folder as this report.';return}drawC()}
 function drawC(){const C=CHARTS[CS];if(!C||!$('cd').open)return;
- document.querySelectorAll('#cy button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.y==CY));
+ document.querySelectorAll('#cy [data-y]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.y==CY));
  const N=C.w.length,a=Math.max(0,N-CY*52),n=N-a,W=Math.max(320,$('cx').clientWidth),L=8,Rt=62,T=26,H1=W<600?260:330,G=30,H2=130,H=T+H1+G+H2+24,sw=(W-L-Rt)/n,X=i=>L+(i-a+.5)*sw;
  let lo=Math.min(...C.l.slice(a)),hi=Math.max(...C.h.slice(a));const lg=hi/lo>4,f=lg?Math.log:x=>x,u=f(lo),v=f(hi),pd=(v-u)*.09,Y=p=>T+H1*(v+pd-f(p))/(v-u+2*pd),Z=w=>T+H1+G+H2*(115-w)/230;
  const step=(()=>{const x=(hi-lo)/5,p=10**Math.floor(Math.log10(x));return [1,2,5,10].map(k=>k*p).find(k=>k>=x)})(),tk=[];if(lg)for(let p=10**Math.floor(Math.log10(lo));p<=hi;p*=10)for(const k of [1,2,5])k*p>=lo&&k*p<=hi&&tk.push(k*p);else for(let p=Math.ceil(lo/step)*step;p<=hi;p+=step)tk.push(p);
@@ -316,7 +316,7 @@ function drawC(){const C=CHARTS[CS];if(!C||!$('cd').open)return;
   t.innerHTML=`<b>Week of ${day(wd(C.w[i]))}</b>${i>=C.n?' (not finished)':''}<br>Close ${pr(C.c[i])}<br>High ${pr(C.h[i])}, low ${pr(C.l[i])}${i>=s0&&C.b[i]!=null?`<br>Wave ${C.b[i]}`:''}${C.g.includes(i)?'<br><b class="up">Green dot</b>':C.r.includes(i)?'<br><b class="down">Red dot</b>':''}`;t.style.left=(x+14+t.offsetWidth>W?x-14-t.offsetWidth:x+14)+'px'};
  $('cx').onpointerleave=()=>{$('ctip').hidden=true;$('cv').setAttribute('visibility','hidden')};
  const g=C.g.filter(i=>i>=a).reverse();$('cl').innerHTML=g.length?`<table><thead><tr><th>Green dot</th><th class="num">Price then</th><th>Red dot</th><th class="num">Price then</th><th class="num">Gain</th><th class="num">Time</th></tr></thead><tbody>${g.map(i=>{const x=C.r.find(j=>j>i&&j+1<N),en=C.o[i+1],q=en==null?null:(x==null?C.c[N-1]:C.o[x+1])/en-1;return `<tr><td>${day(wd(C.w[i]))}</td><td class="num">${pr(C.c[i])}</td><td>${x==null?'Not yet':day(wd(C.w[x]))}</td><td class="num">${x==null?pr(C.c[N-1])+' now':pr(C.c[x])}</td><td class="num"><b class="${cl(q)}">${pc(q)}</b></td><td class="num">${q==null?'–':wk((x==null?N-1:x+1)-i-1)}</td></tr>`}).join('')}</tbody></table>`:'<p class="hint">No green dots in this period.</p>'}
-$('cy').onclick=e=>{const b=e.target.closest('button');if(b){CY=+b.dataset.y;drawC()}};$('cc').onclick=()=>$('cd').close();$('cd').onclick=e=>{if(e.target==$('cd'))$('cd').close()};
+$('cy').onclick=e=>{const b=e.target.closest('[data-y]');if(b){CY=+b.dataset.y;drawC()}};$('cc').onclick=()=>$('cd').close();$('cd').onclick=e=>{if(e.target==$('cd'))$('cd').close()};
 $('cg2').onclick=()=>{$('cd').close();$('gt').value=CS;tab(3);grid();scrollTo(0,0)};addEventListener('resize',drawC);
 today();
 </script></body></html>
