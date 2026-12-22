@@ -10,6 +10,7 @@ from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from low_finder import fetch, drop_open_bar, wavetrend, rsi, dots
 from patterns import job, summary, intraday
 from times import pack
+from analysts import targets
 
 HERE = pathlib.Path(__file__).resolve().parent
 BUY, SELL, LINE = -53, 53, -40   # green dot level, red dot level, drawn white line
@@ -116,6 +117,8 @@ def main():
     res = [x for x in got if len(x) > 2]; bad = [x for x in got if len(x) == 2]
     rows = [x[0] for x in res]; rank = dict(BUY=0, SELL=1, WATCH=2, IGNORE=3)
     rows.sort(key=lambda r: (rank[r["sig"]], r["wave"] if r["sig"] != "SELL" else -r["wave"]))
+    tg = targets([r["sym"] for r in rows], {r["sym"]: r["price"] for r in rows})
+    for r in rows: r["_c"]["t"] = tg.get(r["sym"])
     (HERE / "report_charts.js").write_text("window.CHARTS=" + json.dumps({r["sym"]: r.pop("_c") for r in rows}, separators=(",", ":")) + ";")
     ev, base = evidence(res)
     with ProcessPoolExecutor(min(6, os.cpu_count() or 2)) as ex:

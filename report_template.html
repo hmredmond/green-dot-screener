@@ -62,6 +62,7 @@ dialog{width:min(1100px,calc(100vw - 24px));max-height:calc(100vh - 32px);overfl
 #ctip{position:absolute;top:30px;pointer-events:none;background:var(--card);border:1px solid var(--border);border-radius:6px;box-shadow:var(--shadow);padding:6px 10px;font-size:12px;white-space:nowrap}
 .brand{display:flex;align-items:center;gap:18px}.logo{width:64px;height:64px;flex:none;border-radius:15px;box-shadow:0 0 0 1px rgba(255,255,255,.18)}header p b{font-weight:600;color:#fff}@media(max-width:560px){.logo{width:48px;height:48px}.brand{padding-right:84px}}
 .px{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+#can{margin:10px 0 0;max-width:85ch}
 </style></head><body>
 <button id="theme">Dark</button>
 <header><div class="wrap brand"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#2a4fd0"/><path d="M9 19L21 44L34 29L42 36L55 14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="45" r="9" fill="#4ade80" stroke="#2a4fd0" stroke-width="3"/></svg><div><h1>Green-dot screener</h1><p id="sub"></p></div></div></header>
@@ -123,10 +124,10 @@ dialog{width:min(1100px,calc(100vw - 24px));max-height:calc(100vh - 32px);overfl
 <section class="card pad"><h2>Do past winners keep winning?</h2><p class="hint" id="kw"></p><div id="kp"></div></section></div>
 </main>
 <dialog id="cd" aria-labelledby="ct"><div class="ch"><div><h2 id="ct"></h2><p class="hint" id="cs" style="margin:0"></p></div><button id="cc" aria-label="Close chart">Close</button></div>
-<div class="bar" id="cy" style="margin:12px 0"><button data-y="1">1 year</button><button data-y="3">3 years</button><button data-y="5">5 years</button><button id="cg2">Buy and sell times</button></div>
+<div class="bar" id="cy" style="margin:12px 0"><button data-y="1">1 year</button><button data-y="3">3 years</button><button data-y="5">5 years</button><button id="cta" aria-pressed="true">Analyst targets</button><button id="cg2">Buy and sell times</button></div>
 <div class="legend"><span><i class="kd dg"></i>Green dot (buy), with that week's closing price</span><span><i class="kd dr"></i>Red dot (sell)</span></div>
-<div id="cx"></div><div class="scroll" id="cl"></div>
-<p class="hint" style="margin:12px 0 0">One candle per week. Gains run from the open after the green dot to the open after the red dot, so they differ slightly from the prices shown at the dots.</p></dialog>
+<p id="can"></p><div id="cx"></div><div class="scroll" id="cl"></div>
+<p class="hint" style="margin:12px 0 0">One candle per week. Gains run from the open after the green dot to the open after the red dot, so they differ slightly from the prices shown at the dots. Analyst targets are opinions, often optimistic and sometimes out of date. They play no part in the green and red dots.</p></dialog>
 <script>
 const lk=s=>`<button class="lk" data-go="${esc(s)}" title="Open chart">${esc(s)}</button>`;
 const D=/*DATA*/null,$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -295,32 +296,37 @@ function today(now=new Date()){
 $('of').onsubmit=e=>{e.preventDefault();const v=[...new Set($('oi').value.toUpperCase().split(/[\s,;]+/).filter(Boolean))];try{localStorage.setItem('own',JSON.stringify(v))}catch{}$('oi').value=v.join(', ');today()};
 $('oi').value=own().join(', ');$('t0').onclick=()=>tab(0);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)chart(b.dataset.go)});
-let CS=null,CY=3;
+let CS=null,CY=3,CT=true;
 const loadC=()=>new Promise((ok,no)=>{if(window.CHARTS)return ok();const s=document.createElement('script');s.src='report_charts.js';s.onload=()=>ok();s.onerror=no;document.head.append(s)});
 const wd=w=>iso(new Date((w*7+4)*864e5));
-async function chart(s){CS=s;const r=R[s];$('ct').textContent=s+(names[s]?' – '+names[s]:'');$('cs').innerHTML=r?`<span class="sig ${r.sig}">${cap(r.sig)}</span> ${esc(uk(r.why))}. Price ${pr(r.price)}.`:'';$('cx').innerHTML='';$('cl').innerHTML='';if(!$('cd').open)$('cd').showModal();
+async function chart(s){CS=s;const r=R[s];$('ct').textContent=s+(names[s]?' – '+names[s]:'');$('cs').innerHTML=r?`<span class="sig ${r.sig}">${cap(r.sig)}</span> ${esc(uk(r.why))}. Price ${pr(r.price)}.`:'';$('cx').innerHTML='';$('cl').innerHTML='';$('can').textContent='';if(!$('cd').open)$('cd').showModal();
  try{await loadC()}catch{$('cs').textContent='Could not load charts. Keep report_charts.js in the same folder as this report.';return}drawC()}
 function drawC(){const C=CHARTS[CS];if(!C||!$('cd').open)return;
  document.querySelectorAll('#cy [data-y]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.y==CY));
- const N=C.w.length,a=Math.max(0,N-CY*52),n=N-a,W=Math.max(320,$('cx').clientWidth),L=8,Rt=62,T=26,H1=W<600?260:330,G=30,H2=130,H=T+H1+G+H2+24,sw=(W-L-Rt)/n,X=i=>L+(i-a+.5)*sw;
- let lo=Math.min(...C.l.slice(a)),hi=Math.max(...C.h.slice(a));const lg=hi/lo>4,f=lg?Math.log:x=>x,u=f(lo),v=f(hi),pd=(v-u)*.09,Y=p=>T+H1*(v+pd-f(p))/(v-u+2*pd),Z=w=>T+H1+G+H2*(115-w)/230;
+ const N=C.w.length,a=Math.max(0,N-CY*52),n=N-a,W=Math.max(320,$('cx').clientWidth),L=8,Rt=62,T=26,H1=W<600?260:330,G=30,H2=130,H=T+H1+G+H2+24,A=C.t,now=C.c[N-1],PW=A&&CT?Math.round((W-L-Rt)*(W<600?.34:.2)):0,sw=(W-L-Rt-PW)/n,X=i=>L+(i-a+.5)*sw;
+ let lo=Math.min(...C.l.slice(a)),hi=Math.max(...C.h.slice(a));if(PW){lo=Math.min(lo,A.l);hi=Math.max(hi,A.h)}
+ $('cta').setAttribute('aria-pressed',CT);$('cta').hidden=!A;const vs=v=>`${pr(v)} (${pc(v/now-1)})`;
+ $('can').innerHTML=A?`<b>Analysts' 12-month targets:</b> average ${vs(A.m)}, lowest ${vs(A.l)}, highest ${vs(A.h)}, from ${plural(A.n,'analyst')}.${A.r[0]+A.r[1]+A.r[2]?` Ratings: ${A.r[0]} buy, ${A.r[1]} hold, ${A.r[2]} sell.`:''}${A.n<5?' Few analysts cover this, so give it less weight.':''}`:CS.endsWith('-USD')?'No analyst targets for coins.':'No analyst targets available for this one.';
+ const lg=hi/lo>4,f=lg?Math.log:x=>x,u=f(lo),v=f(hi),pd=(v-u)*.09,Y=p=>T+H1*(v+pd-f(p))/(v-u+2*pd),Z=w=>T+H1+G+H2*(115-w)/230;
  const step=(()=>{const x=(hi-lo)/5,p=10**Math.floor(Math.log10(x));return [1,2,5,10].map(k=>k*p).find(k=>k>=x)})(),tk=[];if(lg)for(let p=10**Math.floor(Math.log10(lo));p<=hi;p*=10)for(const k of [1,2,5])k*p>=lo&&k*p<=hi&&tk.push(k*p);else for(let p=Math.ceil(lo/step)*step;p<=hi;p+=step)tk.push(p);
  let o='';for(const p of tk)o+=`<line x1="${L}" x2="${W-Rt}" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--border)"/><text x="${W-Rt+6}" y="${Y(p)+4}">${p>=1?p.toLocaleString('en-GB',{maximumFractionDigits:2}):+p.toPrecision(3)}</text>`;
- let last=-99;for(let i=a;i<N;i++){const d=wd(C.w[i]),m=+d.slice(5,7),q=CY==1?1:CY==3?6:12;if(i&&wd(C.w[i-1]).slice(5,7)!=d.slice(5,7)&&(m-1)%q==0&&X(i)-last>46&&X(i)>22&&X(i)<W-Rt-20){last=X(i);o+=`<line x1="${last}" x2="${last}" y1="${T}" y2="${H-24}" stroke="var(--border)"/><text x="${last}" y="${H-7}" text-anchor="middle">${new Date(d).toLocaleDateString('en-GB',{month:'short',year:'2-digit'})}</text>`}}
+ let last=-99;for(let i=a;i<N;i++){const d=wd(C.w[i]),m=+d.slice(5,7),q=CY==1?1:CY==3?6:12;if(i&&wd(C.w[i-1]).slice(5,7)!=d.slice(5,7)&&(m-1)%q==0&&X(i)-last>46&&X(i)>22&&X(i)<W-Rt-PW-20){last=X(i);o+=`<line x1="${last}" x2="${last}" y1="${T}" y2="${H-24}" stroke="var(--border)"/><text x="${last}" y="${H-7}" text-anchor="middle">${new Date(d).toLocaleDateString('en-GB',{month:'short',year:'2-digit'})}</text>`}}
  const bw=Math.max(1,sw*.65);for(let i=a;i<N;i++){const up=C.c[i]>=C.o[i],y1=Y(Math.max(C.o[i],C.c[i])),y2=Y(Math.min(C.o[i],C.c[i]));o+=`<g fill="var(${up?'--up':'--down'})"${i>=C.n?' opacity=".45"':''}><rect x="${X(i)-.5}" y="${Y(C.h[i])}" width="1" height="${Y(C.l[i])-Y(C.h[i])}"/><rect x="${X(i)-bw/2}" y="${y1}" width="${bw}" height="${Math.max(1,y2-y1)}"/></g>`}
  const s0=Math.max(a,C.start),pts=k=>{const p=[];for(let i=s0;i<N;i++)if(C[k][i]!=null)p.push(X(i).toFixed(1)+','+Z(Math.max(-115,Math.min(115,C[k][i]))).toFixed(1));return p.join(' ')},pb=pts('b');
  if(pb)o+=`<polygon points="${pb.split(' ')[0].split(',')[0]},${Z(0)} ${pb} ${X(N-1)},${Z(0)}" fill="var(--c0)" opacity=".45"/><polyline points="${pts('a')}" fill="none" stroke="var(--c0)" stroke-width="1.5"/>`;
  for(const [w,t] of [[60,'60'],[0,'0'],[-40,'−40']])o+=`<line x1="${L}" x2="${W-Rt}" y1="${Z(w)}" y2="${Z(w)}" stroke="var(--text2)" ${w?'':'stroke-dasharray="2 3"'}/><text x="${W-Rt+6}" y="${Z(w)+4}">${t}</text>`;
  o+=`<text x="${L}" y="${T+H1+G-8}">Wave</text>`;
  const mk=[...C.g.map(i=>[i,1]),...C.r.map(i=>[i,0])].filter(m=>m[0]>=a).sort((p,q)=>q[1]-p[1]||q[0]-p[0]),box=[];
+ if(PW){const x0=X(N-1)+sw/2,x1=W-Rt-4,y0=Y(now),q=[[A.h,'High'],[A.m,'Avg'],[A.l,'Low']],ys=q.map(k=>Y(k[0]));o+=`<rect x="${x0}" y="${T}" width="${W-Rt-x0}" height="${H1}" fill="var(--page)" opacity=".6"/><polygon points="${x0},${y0} ${x1},${ys[0]} ${x1},${ys[2]}" fill="var(--c1)" opacity=".16"/>`+q.map((k,i)=>`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${ys[i]}" stroke="var(--c1)" stroke-width="${i==1?2.5:1.2}" stroke-dasharray="${i==1?'none':'4 3'}"/>`).join('')+`<text x="${W-Rt-4}" y="${H1+T+14}" text-anchor="end">12 months</text>`;
+  const ly=ys.map((y,i)=>y+(i==0?-6:i==1?4:14));ly[0]=Math.min(ly[0],ly[1]-14);ly[2]=Math.max(ly[2],ly[1]+14);q.forEach((k,i)=>{const t=k[1]+' '+pr(k[0]),w=t.length*7;o+=`<text class="pl" x="${x1}" y="${ly[i]}" text-anchor="end">${t}</text>`;box.push([x1-w,ly[i]-12,x1,ly[i]+3])})}
  for(const [i,g] of mk){const x=X(i),y=g?Y(C.l[i])+10:Y(C.h[i])-10,c=g?'var(--dg)':'var(--dr)';o+=`<circle cx="${x}" cy="${y}" r="5" fill="${c}" stroke="var(--card)" stroke-width="1.5"/><circle cx="${x}" cy="${Z(g?-104:104)}" r="4" fill="${c}"/>`;
-  const t=pr(C.c[i]),w=t.length*7+4,lx=Math.max(L+w/2,Math.min(W-Rt-w/2,x)),ly=g?y+19:y-9,b=[lx-w/2,ly-12,lx+w/2,ly+3];if(!box.some(k=>b[0]<k[2]&&b[2]>k[0]&&b[1]<k[3]&&b[3]>k[1])){box.push(b);o+=`<text class="pl" x="${lx}" y="${ly}" text-anchor="middle">${t}</text>`}}
+  const t=pr(C.c[i]),w=t.length*7+4,lx=Math.max(L+w/2,Math.min(W-Rt-(PW?0:w/2),x)),ly=g?y+19:y-9,b=[lx-w/2,ly-12,lx+w/2,ly+3];if(!box.some(k=>b[0]<k[2]&&b[2]>k[0]&&b[1]<k[3]&&b[3]>k[1])){box.push(b);o+=`<text class="pl" x="${lx}" y="${ly}" text-anchor="middle">${t}</text>`}}
  $('cx').innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Weekly price chart for ${esc(CS)} with green and red dots">${o}<line id="cv" y1="${T}" y2="${H-24}" stroke="var(--text2)" stroke-dasharray="3 3" visibility="hidden"/></svg><div id="ctip" hidden></div>`;
  $('cx').onpointermove=e=>{const b=$('cx').getBoundingClientRect(),i=Math.max(a,Math.min(N-1,a+Math.floor((e.clientX-b.left-L)/sw))),x=X(i),t=$('ctip');$('cv').setAttribute('x1',x);$('cv').setAttribute('x2',x);$('cv').setAttribute('visibility','visible');t.hidden=false;
   t.innerHTML=`<b>Week of ${day(wd(C.w[i]))}</b>${i>=C.n?' (not finished)':''}<br>Close ${pr(C.c[i])}<br>High ${pr(C.h[i])}, low ${pr(C.l[i])}${i>=s0&&C.b[i]!=null?`<br>Wave ${C.b[i]}`:''}${C.g.includes(i)?'<br><b class="up">Green dot</b>':C.r.includes(i)?'<br><b class="down">Red dot</b>':''}`;t.style.left=(x+14+t.offsetWidth>W?x-14-t.offsetWidth:x+14)+'px'};
  $('cx').onpointerleave=()=>{$('ctip').hidden=true;$('cv').setAttribute('visibility','hidden')};
  const g=C.g.filter(i=>i>=a).reverse();$('cl').innerHTML=g.length?`<table><thead><tr><th>Green dot</th><th class="num">Price then</th><th>Red dot</th><th class="num">Price then</th><th class="num">Gain</th><th class="num">Time</th></tr></thead><tbody>${g.map(i=>{const x=C.r.find(j=>j>i&&j+1<N),en=C.o[i+1],q=en==null?null:(x==null?C.c[N-1]:C.o[x+1])/en-1;return `<tr><td>${day(wd(C.w[i]))}</td><td class="num">${pr(C.c[i])}</td><td>${x==null?'Not yet':day(wd(C.w[x]))}</td><td class="num">${x==null?pr(C.c[N-1])+' now':pr(C.c[x])}</td><td class="num"><b class="${cl(q)}">${pc(q)}</b></td><td class="num">${q==null?'–':wk((x==null?N-1:x+1)-i-1)}</td></tr>`}).join('')}</tbody></table>`:'<p class="hint">No green dots in this period.</p>'}
-$('cy').onclick=e=>{const b=e.target.closest('[data-y]');if(b){CY=+b.dataset.y;drawC()}};$('cc').onclick=()=>$('cd').close();$('cd').onclick=e=>{if(e.target==$('cd'))$('cd').close()};
+$('cy').onclick=e=>{const b=e.target.closest('[data-y]');if(b){CY=+b.dataset.y;drawC()}};$('cta').onclick=()=>{CT=!CT;drawC()};$('cc').onclick=()=>$('cd').close();$('cd').onclick=e=>{if(e.target==$('cd'))$('cd').close()};
 $('cg2').onclick=()=>{$('cd').close();$('gt').value=CS;tab(3);grid();scrollTo(0,0)};addEventListener('resize',drawC);
 today();
 </script></body></html>
