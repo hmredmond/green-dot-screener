@@ -85,14 +85,14 @@ h3{font-size:14px;margin:16px 0 6px}.legend{display:flex;gap:16px;flex-wrap:wrap
 <section class="card pad"><h2>Average gain by buy and sell time</h2>
 <p class="hint">Find the buy time down the side and the sell time along the top (UK time). The square where they meet is the average gain for buying and selling on the same day.</p>
 <form class="chk" id="gf"><label>Ticker <select id="gt" style="max-width:260px"></select></label>
-<label>Prices <select id="gh"><option value="L">Almost 3 years, hourly</option><option value="30">Last 57 days, every 30 minutes</option><option value="15">Last 57 days, every 15 minutes</option></select></label>
+<label>Prices <select id="gh"><option value="L">Almost 3 years, hourly</option><option value="30">Last 3 months, every 30 minutes</option><option value="15">Last 3 months, every 15 minutes</option></select></label>
 <label id="gpl" hidden><input type="checkbox" id="gp"> Include pre-market and after-hours</label><label><input type="checkbox" id="gc"> Take off 0.10% costs</label></form>
 <div aria-live="polite"><p id="gb"></p><p class="hint" id="gd"></p></div>
 <div class="scale" id="gs"></div><div class="scroll"><table id="gg"></table></div>
 <p class="hint" id="gn" style="margin-top:12px"></p></section></div>
 <div id="p4" role="tabpanel" aria-labelledby="t4" hidden>
 <section class="card pad"><h2>Most profitable times to buy and sell</h2>
-<form class="chk" id="kf"><label>Prices <select id="kh"><option value="S">Last 57 days, every 15 minutes</option><option value="L">Almost 3 years, hourly</option></select></label>
+<form class="chk" id="kf"><label>Prices <select id="kh"><option value="S">Last 3 months, every 15 minutes</option><option value="L">Almost 3 years, hourly</option></select></label>
 <label><input type="checkbox" id="ko" checked> One entry per ticker</label><label><input type="checkbox" id="kc"> Take off 0.10% costs</label></form>
 <p id="kb" aria-live="polite"></p><p class="hint" id="kn"></p>
 <div class="legend"><span><i class="kbar"></i>Average gain, whole period</span><span><i class="kd h1"></i>First half</span><span><i class="kd h2"></i>Second half</span></div>
@@ -183,7 +183,7 @@ async function grid(){
  const s=$('gt').value.trim().toUpperCase(),mode=$('gh').value,cost=$('gc').checked?.001:0,fail=m=>{$('gb').textContent=m;$('gd').textContent=$('gn').textContent='';$('gg').innerHTML='';$('gs').innerHTML=''};
  $('gpl').hidden=mode=='L';let tm=[],nd;G=[];gsel=null;
  if(!names[s]&&!D.rows.some(r=>r.sym==s))return fail('Pick a ticker from the list. To add one, put it in tickers.csv and rerun the screener.');
- if(mode=='L'){const r=D.srows.find(r=>r.sym==s);if(!r)return fail(`No long hourly history for ${s}. Try the 57-day view.`);
+ if(mode=='L'){const r=D.srows.find(r=>r.sym==s);if(!r)return fail(`No long hourly history for ${s}. Try the 3-month view.`);
   const coin=s.endsWith('-USD');tm=coin?Array.from({length:25},(_,i)=>String(i).padStart(2,'0')+':00'):['14:30','15:30','16:30','17:30','18:30','19:30','20:30','21:00'];nd=r.days;
   let k=0;for(let a=0;a<tm.length-1;a++)for(let b=a+1;b<tm.length;b++){const g=r.grid[k++];G.push({a,b,v:g[0],w:g[1],h1:g[2],h2:g[3],n:nd})}}
  else{try{await load()}catch{return fail('Could not load prices. Keep report_times.js in the same folder as this report.')}
@@ -220,7 +220,7 @@ async function top10(){
  const vs=top.flatMap(x=>[x.v-cost,x.h1-cost,x.h2-cost,0]),lo=Math.min(...vs),hi=Math.max(...vs),pad=(hi-lo)*.04,X=v=>((v-lo+pad)/(hi-lo+2*pad)*100).toFixed(2),
  bar=v=>`<span class="b ${v<0?'n':''}" style="left:${X(Math.min(0,v))}%;width:${(X(Math.max(0,v))-X(Math.min(0,v))).toFixed(2)}%"></span>`,z=`<span class="z" style="left:${X(0)}%"></span>`,t=top[0];
  $('kb').textContent=`${t.s}: buy at ${t.ta}, sell at ${t.tb}, average ${p2(t.v-cost)} a trade`;
- $('kn').textContent=`Best of ${all.length.toLocaleString()} ticker and time combinations, ${cost?'after':'before'} costs, UK times. When the two dots sit far apart, the gain came mostly from one half of the period.`+(L?'':' The last column shows the closest hourly times over almost 3 years. That includes these 57 days.');
+ $('kn').textContent=`Best of ${all.length.toLocaleString()} ticker and time combinations, ${cost?'after':'before'} costs, UK times. When the two dots sit far apart, the gain came mostly from one half of the period.`+(L?'':' The last column shows the closest hourly times over almost 3 years. That includes the last 3 months.');
  $('kt').innerHTML=`<thead><tr><th class="num">#</th><th>Ticker</th><th>Buy and sell</th><th>Average gain and each half</th><th class="num">Average</th><th class="num">Days up</th>${L?'':'<th class="num">Over 3 years</th>'}</tr></thead><tbody>`+top.map((x,i)=>{const [d0,d1]=coin(x.s)?[0,1440]:[870,1260],p=m=>(m-d0)/(d1-d0)*100,q=L?null:near(x);
   return `<tr><td class="num">${i+1}</td><td class="nm"><a href="#" data-s="${esc(x.s)}" title="Open the grid for ${esc(x.s)}">${esc(x.s)}</a><small>${esc(names[x.s]||'')}</small></td><td>${x.ta} to ${x.tb}<div class="day" aria-hidden="true"><i style="left:${p(mins(x.ta))}%;width:${p(mins(x.tb))-p(mins(x.ta))}%"></i></div></td><td><div class="plot">${z}${bar(x.v-cost)}<span class="kd h1" style="left:${X(x.h1-cost)}%"></span><span class="kd h2" style="left:${X(x.h2-cost)}%"></span></div><small>First ${p2(x.h1-cost)}, second ${p2(x.h2-cost)}</small></td><td class="num"><b class="${cl(x.v-cost)}">${p2(x.v-cost)}</b></td><td class="num">${p0(x.w)}<small>of ${x.n}</small></td>${L?'':`<td class="num">${q?`<span class="${cl(q.v-cost)}">${p2(q.v-cost)}</span><small>${q.t}</small>`:'–'}</td>`}</tr>`}).join('')+'</tbody>';
  const pick=[...all].sort((p,q)=>q.h1-p.h1).slice(0,10),m=k=>pick.reduce((s,x)=>s+x[k],0)/10-cost,A=m('h1'),B=m('h2'),l2=Math.min(0,A,B),r2=Math.max(0,A,B),Y=v=>(v-l2)/(r2-l2)*100;
