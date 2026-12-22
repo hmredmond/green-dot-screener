@@ -1,0 +1,8 @@
+cache/
+.claude/
+__pycache__/
+report.html
+report.csv
+report_times.js
+site/
+.DS_Store

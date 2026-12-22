@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Green-dot screener</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--space-sm:8px;--space-md:16px;--space-lg:24px;--space-xl:32px;--radius-md:10px;--radius-pill:999px}
+:root[data-theme=light]{--page:#f0f2f6;--head:#151d38;--head2:#1f2c5c;--card:#fff;--accent:#2a4fd0;--accent-text:#2a4fd0;--text:#1a2138;--text2:#56607a;--border:#dfe3ec;--shadow:0 1px 4px rgba(0,0,0,.08);--up:#17704b;--down:#b53030;--warn:#8a5200}
+:root[data-theme=dark]{--page:#0e1424;--head:#090d1a;--head2:#131c3a;--card:#182036;--accent:#4a6be0;--accent-text:#93a9f5;--text:#e8ecf6;--text2:#a0aac2;--border:#2b3654;--shadow:0 1px 4px rgba(0,0,0,.3);--up:#5fd0a0;--down:#f39090;--warn:#f0b466}
+*{box-sizing:border-box;transition:background-color .2s ease,border-color .2s ease,color .15s ease}
+@media(prefers-reduced-motion:reduce){*{transition:none}}
+body{margin:0;font:14px/1.45 Inter,'Segoe UI',sans-serif;background:var(--page);color:var(--text)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 var(--space-lg)}
+header{background:linear-gradient(135deg,var(--head),var(--head2));color:#fff;padding:var(--space-xl) 0}
+h1{font-size:28px;margin:0}header p{margin:4px 0 0;color:rgba(255,255,255,.8)}h2{font-size:18px;margin:0 0 4px}
+button,input{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#theme{position:absolute;top:12px;right:16px;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:var(--radius-pill);padding:6px 14px;cursor:pointer;font-size:13px}
+main.wrap{padding-top:var(--space-lg);padding-bottom:48px}[hidden]{display:none!important}
+.tabs{display:flex;gap:var(--space-lg);border-bottom:1px solid var(--border);margin-bottom:var(--space-lg)}
+.tabs button{all:unset;cursor:pointer;padding:8px 2px;font-weight:600;font-size:15px;color:var(--text2);border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--accent-text);border-color:var(--accent)}.tabs button:focus-visible{outline:3px solid var(--accent)}
+.strip{display:grid;grid-template-columns:repeat(12,30px);gap:2px;font-size:11px;text-align:center}.strip span{padding:3px 0;border-radius:4px}
+.bar{display:flex;flex-wrap:wrap;gap:var(--space-sm);margin-bottom:var(--space-md)}
+.bar button{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-pill);padding:9px 18px;font-weight:600;cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.bar input{flex:1;min-width:180px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-pill);padding:9px 18px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-md);box-shadow:var(--shadow);margin-bottom:var(--space-lg)}
+.pad{padding:var(--space-lg)}.scroll{overflow-x:auto}.hint{color:var(--text2);margin:0 0 12px;max-width:80ch}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:10px 10px;border-top:1px solid var(--border);vertical-align:top;white-space:nowrap}
+thead th{border-top:0;font-size:12px;color:var(--text2);font-weight:600}
+th button{all:unset;cursor:pointer}th button:focus-visible{outline:3px solid var(--accent)}
+.num{text-align:right}small{display:block;font-size:12px;color:var(--text2)}td.wrapt{white-space:normal;min-width:150px}td.nm small{white-space:normal;max-width:150px}
+.sig{font-weight:700}.BUY,.up{color:var(--up)}.SELL,.down{color:var(--down)}.WATCH{color:var(--warn)}.IGNORE{color:var(--text2)}
+b.up,b.down{font-weight:600}
+h3{font-size:14px;margin:16px 0 6px}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text2)}.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+:root[data-theme=light]{--c0:#2a4fd0;--c1:#c2570c;--c2:#0f8a6a}:root[data-theme=dark]{--c0:#6f8cf5;--c1:#d9772f;--c2:#1f9f78}
+#chart{position:relative}#chart svg{display:block;width:100%;height:auto}#chart text{fill:var(--text2);font-size:12px}
+#tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--border);border-radius:6px;box-shadow:var(--shadow);padding:6px 10px;font-size:12px;white-space:nowrap}
+.chk{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0}.chk input,.chk select{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-pill);padding:8px 14px;margin-left:4px}.chk button{background:var(--accent);color:#fff;border:0;border-radius:var(--radius-pill);padding:10px 24px;font-weight:600;cursor:pointer}
+:root[data-theme=dark] input,:root[data-theme=dark] select{color-scheme:dark}#big{font-size:18px;font-weight:600;margin:12px 0 4px}.tall{max-height:420px;overflow-y:auto}.tall thead th{position:sticky;top:0;background:var(--card)}
+.chk input[type=checkbox]{margin:0 4px 0 0;width:16px;height:16px;vertical-align:-3px;accent-color:var(--accent)}
+:root[data-theme=light]{--pos:#2a4fd0;--neg:#c23a2b}:root[data-theme=dark]{--pos:#6f8cf5;--neg:#e0604f}
+#gb{font-size:18px;font-weight:600;margin:12px 0 4px}#gd{min-height:42px}
+#gg{table-layout:fixed;border-collapse:separate;border-spacing:2px;width:100%}#gg th,#gg td{border:0;padding:0;text-align:center;height:34px;vertical-align:middle;font-size:12px}
+#gg th{color:var(--text2);font-weight:600}#gg.fine th,#gg.fine td{font-size:10px;height:26px}#gg th.ax{width:52px}#gg td[data-k]{border-radius:4px;cursor:pointer}#gg td[data-k]:hover,#gg td.on{outline:2px solid var(--text)}
+.scale{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2);margin:4px 0 10px}.scale i{width:180px;height:10px;border-radius:5px;background:linear-gradient(90deg,color-mix(in srgb,var(--neg) 55%,var(--card)),var(--page),color-mix(in srgb,var(--pos) 55%,var(--card)))}
+#kb{font-size:18px;font-weight:600;margin:12px 0 4px}.legend .kbar{height:10px;background:var(--c0)}.kd,.legend .kd{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--c1);background:var(--card)}.kd.h2,.legend .kd.h2{background:var(--c1)}
+#kt td{vertical-align:middle}#kt th,#kt td{padding-left:8px;padding-right:8px}#kt td.nm small{max-width:120px}#kt a{color:var(--accent-text);font-weight:700}.day{position:relative;width:105px;height:10px;border-radius:5px;background:var(--border)}.day i{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--c2)}
+.plot{position:relative;min-width:200px;height:26px}.plot .z{position:absolute;top:0;bottom:0;width:1px;background:var(--text2)}.plot .b{position:absolute;top:6px;height:14px;background:var(--c0);border-radius:0 4px 4px 0}.plot .b.n{border-radius:4px 0 0 4px}.plot .kd{position:absolute;top:7px;margin-left:-6px;box-shadow:0 0 0 2px var(--card)}
+#kp{display:grid;grid-template-columns:max-content 1fr max-content;gap:10px 14px;align-items:center;max-width:720px}#kp .plot{min-width:120px}
+</style></head><body>
+<button id="theme">Dark</button>
+<header><div class="wrap"><h1>Green-dot screener</h1><p id="sub"></p></div></header>
+<main class="wrap">
+<div class="tabs" role="tablist"><button role="tab" id="t1" aria-controls="p1" aria-selected="true">Green dots</button><button role="tab" id="t2" aria-controls="p2" aria-selected="false">Time of day</button><button role="tab" id="t3" aria-controls="p3" aria-selected="false">Buy and sell grid</button><button role="tab" id="t4" aria-controls="p4" aria-selected="false">Top 10</button></div>
+<div id="p1" role="tabpanel" aria-labelledby="t1">
+<div class="bar" id="bar"></div>
+<div class="card scroll"><table><thead><tr id="hd"></tr></thead><tbody id="tb"></tbody></table></div>
+<section class="card pad"><h2>Has this worked in the past?</h2>
+<p class="hint">Edge is the average result minus what the same tickers normally made over the same time. A t-stat between −2 and 2 means the edge could easily be luck.</p>
+<div class="scroll"><table><thead><tr><th>Rule</th><th class="num">Cases</th><th class="num">Made money</th><th class="num">Average</th><th class="num">Normal</th><th class="num">Edge</th><th class="num">t-stat</th></tr></thead><tbody id="ev"></tbody></table></div>
+<p class="hint" id="base" style="margin-top:12px"></p></section>
+<section class="card pad"><h2>How to read it</h2>
+<p class="hint"><b>Buy</b>: a green dot in the last two closed weeks. <b>Sell</b>: a red dot in the last two closed weeks. <b>Watch</b>: oversold, or a dot is forming but unconfirmed. <b>Ignore</b>: nothing current. Labels follow these rules only and know nothing about news, earnings or your situation.</p>
+<p class="hint"><b>Gain</b> runs from the Monday open after a green dot to the open after the next red dot, or to the latest price if there has been no red dot yet (“still open”). Fees and dividends are left out. This is not financial advice.</p>
+<p class="hint" id="skip"></p></section>
+</div>
+<div id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+<section class="card pad"><h2>Check any two times</h2>
+<form class="chk" id="ck"><label>First, I <select id="dir"><option value="1">sell</option><option value="-1">buy</option></select></label><label>at <input type="time" id="ta" value="12:28" min="09:00" max="22:00" required></label><label>then <span id="oth">buy back</span> at <input type="time" id="t_b" value="13:26" min="09:00" max="22:00" required></label><button>Check</button></form>
+<div aria-live="polite"><p id="big"></p><p class="hint" id="ckn"></p></div>
+<div class="scroll tall" id="ckw" hidden><table><thead><tr id="ckh"></tr></thead><tbody id="ckb"></tbody></table></div></section>
+<section class="card pad"><h2>Is there a regular sell-off and recovery?</h2><p class="hint" id="verdict"></p>
+<h3>Average path of a stock through the day, UK time</h3><div class="legend" id="lg"></div><div id="chart"></div></section>
+<section class="card pad"><h2>Would trading it have made money?</h2><p class="hint" id="v2"></p>
+<div class="scroll"><table><thead><tr><th>Rule (UK time)</th><th class="num">Trades</th><th class="num">Made money</th><th class="num">Average</th><th class="num">Without the drop</th><th class="num">After costs</th><th class="num">t-stat</th></tr></thead><tbody id="sev"></tbody></table></div></section>
+<div class="bar" id="sbar"></div>
+<div class="card scroll"><table><thead><tr id="shd"></tr></thead><tbody id="stb"></tbody></table></div>
+<section class="card pad"><h2>How to read it</h2>
+<p class="hint"><b>Fell then recovered</b>: days when the price was at least 0.5% below the open at an hourly check, then won back half or more of the drop by the close. <b>Rose then faded</b> is the exact mirror image. If sell-offs and recoveries were a real pattern, the first would clearly beat the second.</p>
+<p class="hint"><b>Best times</b> were picked from the first half of the history. The second half is the real test. “After costs” takes off an assumed 0.10% for buying and selling once; your broker's currency fee could be higher.</p>
+<p class="hint">US shares trade 14:30 to 21:00 UK time. For a few weeks in March and around the end of October, everything is an hour earlier in the UK. Coins trade all day. This is not financial advice.</p></section>
+</div>
+<div id="p3" role="tabpanel" aria-labelledby="t3" hidden>
+<section class="card pad"><h2>Average gain by buy and sell time</h2>
+<p class="hint">Find the buy time down the side and the sell time along the top (UK time). The square where they meet is the average gain for buying and selling on the same day.</p>
+<form class="chk" id="gf"><label>Ticker <select id="gt" style="max-width:260px"></select></label>
+<label>Prices <select id="gh"><option value="L">Almost 3 years, hourly</option><option value="30">Last 57 days, every 30 minutes</option><option value="15">Last 57 days, every 15 minutes</option></select></label>
+<label id="gpl" hidden><input type="checkbox" id="gp"> Include pre-market and after-hours</label><label><input type="checkbox" id="gc"> Take off 0.10% costs</label></form>
+<div aria-live="polite"><p id="gb"></p><p class="hint" id="gd"></p></div>
+<div class="scale" id="gs"></div><div class="scroll"><table id="gg"></table></div>
+<p class="hint" id="gn" style="margin-top:12px"></p></section></div>
+<div id="p4" role="tabpanel" aria-labelledby="t4" hidden>
+<section class="card pad"><h2>Most profitable times to buy and sell</h2>
+<form class="chk" id="kf"><label>Prices <select id="kh"><option value="S">Last 57 days, every 15 minutes</option><option value="L">Almost 3 years, hourly</option></select></label>
+<label><input type="checkbox" id="ko" checked> One entry per ticker</label><label><input type="checkbox" id="kc"> Take off 0.10% costs</label></form>
+<p id="kb" aria-live="polite"></p><p class="hint" id="kn"></p>
+<div class="legend"><span><i class="kbar"></i>Average gain, whole period</span><span><i class="kd h1"></i>First half</span><span><i class="kd h2"></i>Second half</span></div>
+<div class="scroll"><table id="kt"></table></div></section>
+<section class="card pad"><h2>Do past winners keep winning?</h2><p class="hint" id="kw"></p><div id="kp"></div></section></div>
+</main>
+<script>
+const D=/*DATA*/null,$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pc=v=>v==null?'–':(v>=0?'+':'−')+Math.abs(v*100).toFixed(1)+'%',cl=v=>v==null?'':v>=0?'up':'down';
+const day=s=>new Date(s+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const wk=n=>n+(n==1?' week':' weeks'),rank={BUY:0,SELL:1,WATCH:2,IGNORE:3},cap=s=>s[0]+s.slice(1).toLowerCase();
+const cols=[['Ticker',r=>r.sym],['Signal',r=>rank[r.sig]],['Price',r=>r.price,1],['Wave',r=>r.wave,1],['Latest green dot',r=>r.dots[0]?.gain],['2nd latest',r=>r.dots[1]?.gain],['3rd latest',r=>r.dots[2]?.gain]];
+let f=D.rows.some(r=>r.sig=='BUY')?'BUY':'ALL',q='',sc=null,dir=1;
+const dot=d=>!d?'<td>–</td>':`<td><b class="${cl(d.gain)}">${d.gain==null?'Too new':pc(d.gain)}</b> ${d.gain==null?'':d.open?'still open':'in '+wk(d.weeks)}<small>${day(d.date)}</small><small>${d.gap==null?'First on record':wk(d.gap)+' since previous'}</small></td>`;
+function draw(){
+ let rows=D.rows.filter(r=>(q?(r.sym+' '+r.name).toLowerCase().includes(q):f=='ALL'||r.sig==f));
+ if(sc!=null){const k=cols[sc][1];rows=[...rows].sort((a,b)=>{const x=k(a),y=k(b);return x==null?1:y==null?-1:(x<y?-1:x>y?1:0)*dir})}
+ $('hd').innerHTML=cols.map((c,i)=>`<th class="${c[2]?'num':''}" aria-sort="${sc==i?(dir>0?'ascending':'descending'):'none'}"><button data-i="${i}">${c[0]}${sc==i?(dir>0?' ↑':' ↓'):''}</button></th>`).join('');
+ $('tb').innerHTML=rows.map(r=>`<tr><td class="nm"><b>${esc(r.sym)}</b><small>${esc(r.name)}</small></td><td class="wrapt"><span class="sig ${r.sig}">${cap(r.sig)}</span><small>${esc(r.why)}</small></td><td class="num">${r.price.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td class="num">${r.wave.toFixed(1)}<small>RSI ${r.rsi}</small></td>${[0,1,2].map(i=>dot(r.dots[i])).join('')}</tr>`).join('')||'<tr><td colspan="7">No tickers match.</td></tr>';
+ document.querySelectorAll('#bar button').forEach(b=>b.setAttribute('aria-pressed',!q&&b.dataset.f==f));
+}
+$('sub').textContent=`${D.rows.length} tickers, weekly candles. Made ${D.made}.`;
+$('bar').innerHTML=['BUY','SELL','WATCH','IGNORE','ALL'].map(s=>`<button data-f="${s}">${cap(s)} ${s=='ALL'?D.rows.length:D.rows.filter(r=>r.sig==s).length}</button>`).join('')+'<input id="q" type="search" placeholder="Search all tickers" aria-label="Search all tickers">';
+$('bar').onclick=e=>{const b=e.target.closest('button');if(b){f=b.dataset.f;q='';$('q').value='';draw()}};
+$('q').oninput=e=>{q=e.target.value.trim().toLowerCase();draw()};
+$('hd').onclick=e=>{const b=e.target.closest('button');if(b){const i=+b.dataset.i;dir=sc==i?-dir:1;sc=i;draw();$('hd').querySelectorAll('button')[i].focus()}};
+$('ev').innerHTML=D.ev.map(e=>`<tr><td>${esc(e.label)}</td><td class="num">${e.n.toLocaleString()}</td><td class="num">${(e.win*100).toFixed(1)}%</td><td class="num">${pc(e.avg)}</td><td class="num">${pc(e.norm)}</td><td class="num">${pc(e.edge)}</td><td class="num">${e.t.toFixed(2)}</td></tr>`).join('');
+$('base').textContent=D.base?`For comparison, buying in any random week made money ${(D.base*100).toFixed(1)}% of the time after 13 weeks. Most tickers are today's S&P 500 members, so past failures are missing and all results look better than they really were.`:'';
+$('skip').textContent=D.skipped.length?'Skipped: '+D.skipped.map(s=>s.join(' (')+')').join(', '):'';
+$('theme').onclick=()=>{const h=document.documentElement,d=h.dataset.theme=='dark';h.dataset.theme=d?'light':'dark';$('theme').textContent=d?'Dark':'Light'};
+draw();
+const S=D.ssum,p2=v=>v==null?'–':(v>=0?'+':'−')+Math.abs(v*100).toFixed(2)+'%',p0=v=>(v*100).toFixed(0)+'%';
+if(S){
+ $('verdict').textContent=`Not one you can see in the numbers. Across ${S.n} tickers and up to ${S.days} trading days (${day(S.start)} to ${day(S.end)}), a typical ticker fell then recovered on ${(S.dip*100).toFixed(1)}% of days and did the opposite, rose then faded, on ${(S.fade*100).toFixed(1)}%.`.replace('Not one you can see in the numbers. ',Math.abs(S.dip-S.fade)<.02?'Not one that stands out. ':'');
+ $('v2').textContent=`Using each ticker's best buy and sell times from the first half, ${S.up} of ${S.n} still made money in the second half before costs, and ${S.paid} after costs. A t-stat between −2 and 2 means the result could easily be luck.`;
+ $('sev').innerHTML=S.ev.map(e=>`<tr><td>${esc(e.label)}</td><td class="num">${e.n.toLocaleString()}</td><td class="num">${(e.win*100).toFixed(1)}%</td><td class="num">${p2(e.avg)}</td><td class="num">${p2(e.norm)}</td><td class="num">${p2(e.net)}</td><td class="num">${e.t.toFixed(2)}</td></tr>`).join('');
+ const W=1080,H=280,L=60,R=100,T=12,B=28,all=S.curve.flatMap(c=>c.y),lim=Math.max(.001,...all.map(Math.abs))*1.15,X=m=>L+(W-L-R)*m/390,Y=v=>T+(H-T-B)*(lim-v)/(2*lim),tm=m=>{m+=870;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')},mi=(c,i)=>Math.min(390,i*c.step);
+ $('lg').innerHTML=S.curve.map((c,i)=>`<span><i style="background:var(--c${i})"></i>${c.name}${c.step==15?' (15-minute prices)':' of the history (hourly)'}</span>`).join('');
+ const tick=[-.001,-.0005,0,.0005,.001].filter(v=>Math.abs(v)<=lim);
+ $('chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Average change since the open, by UK time">${tick.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(${v?'--border':'--text2'})"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${p2(v)}</text>`).join('')}${[0,60,120,180,240,300,360,390].map(m=>`<text x="${X(m)}" y="${H-6}" text-anchor="middle">${tm(m)}</text>`).join('')}${S.curve.map((c,i)=>`<polyline fill="none" stroke="var(--c${i})" stroke-width="2" stroke-linejoin="round" points="${c.y.map((v,k)=>X(mi(c,k))+','+Y(v)).join(' ')}"/>`).join('')}<line id="xh" y1="${T}" y2="${H-B}" stroke="var(--text2)" stroke-dasharray="3 3" visibility="hidden"/></svg><div id="tip" hidden></div>`;
+ $('chart').onpointermove=e=>{const b=$('chart').getBoundingClientRect(),m=Math.max(0,Math.min(390,((e.clientX-b.left)/b.width*W-L)/(W-L-R)*390)),h=m>375?390:Math.min(360,Math.round(m/60)*60),x=X(h);
+  $('xh').setAttribute('x1',x);$('xh').setAttribute('x2',x);$('xh').setAttribute('visibility','visible');const t=$('tip');t.hidden=false;
+  t.innerHTML=`<b>${tm(h)}</b><br>`+S.curve.map(c=>`${c.name}: ${p2(c.y[Math.round(h/c.step+(h==390&&c.step==60?.01:0))])}`).join('<br>');t.style.top='12px';const l=x/W*b.width+12;t.style.left=(l+150>b.width?l-t.offsetWidth-24:l)+'px'};
+ $('chart').onpointerleave=()=>{$('tip').hidden=true;$('xh').setAttribute('visibility','hidden')};
+}
+const sc2=[['Ticker',r=>r.sym],['Fell then recovered',r=>r.dip,1],['Rose then faded',r=>r.fade,1],['Usual low on dip days',r=>r.low],['Best times (UK)',r=>r.buy+r.sell],['First half',r=>r.early,1],['Second half',r=>r.late,1],['After costs',r=>r.net,1],['Result',r=>r.t]];
+let sf='ALL',sq='',si=null,sd=1;
+const flt={ALL:['All',r=>1],PAID:['Gained after costs',r=>r.net>0],DIP:['Recovers more than it fades',r=>r.dip>r.fade]};
+function sdraw(){
+ let rows=D.srows.filter(r=>sq?(r.sym+' '+r.name).toLowerCase().includes(sq):flt[sf][1](r));
+ if(si!=null){const k=sc2[si][1];rows=[...rows].sort((a,b)=>{const x=k(a),y=k(b);return (x<y?-1:x>y?1:0)*sd})}
+ $('shd').innerHTML=sc2.map((c,i)=>`<th class="${c[2]?'num':''}" aria-sort="${si==i?(sd>0?'ascending':'descending'):'none'}"><button data-i="${i}">${c[0]}${si==i?(sd>0?' ↑':' ↓'):''}</button></th>`).join('');
+ const g=v=>`<td class="num"><b class="${cl(v)}">${p2(v)}</b><small>a day</small></td>`;
+ $('stb').innerHTML=rows.map(r=>`<tr><td class="nm"><b>${esc(r.sym)}</b><small>${esc(r.name)}</small></td><td class="num">${p0(r.dip)}<small>of days</small></td><td class="num">${p0(r.fade)}<small>of days</small></td><td>${r.low}<small>${p0(r.lowp)} of dip days</small></td><td>Buy ${r.buy}<small>Sell ${r.sell}</small></td>${g(r.early)}${g(r.late)}${g(r.net)}<td>${r.net>0?'Gained':r.late>0?'Lost to costs':'Faded'}<small>t-stat ${r.t.toFixed(2)}</small></td></tr>`).join('')||'<tr><td colspan="9">No tickers match.</td></tr>';
+ document.querySelectorAll('#sbar button').forEach(b=>b.setAttribute('aria-pressed',!sq&&b.dataset.f==sf));
+}
+$('sbar').innerHTML=Object.entries(flt).map(([k,v])=>`<button data-f="${k}">${v[0]} ${D.srows.filter(v[1]).length}</button>`).join('')+'<input id="sq" type="search" placeholder="Search all tickers" aria-label="Search timing patterns">';
+$('sbar').onclick=e=>{const b=e.target.closest('button');if(b){sf=b.dataset.f;sq='';$('sq').value='';sdraw()}};
+$('sq').oninput=e=>{sq=e.target.value.trim().toLowerCase();sdraw()};
+$('shd').onclick=e=>{const b=e.target.closest('button');if(b){const i=+b.dataset.i;sd=si==i?-sd:1;si=i;sdraw();$('shd').querySelector(`[data-i="${i}"]`).focus()}};
+let T=null,cr=[],ci=2,cd=-1;
+const load=()=>new Promise((ok,no)=>{if(T)return ok();const s=document.createElement('script');s.src='report_times.js';s.onload=()=>{T={days:TIMES.days,d:{}};for(const k in TIMES.data){const b=atob(TIMES.data[k]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);T.d[k]=new Int16Array(u.buffer)}ok()};s.onerror=no;document.head.append(s)});
+const names=Object.fromEntries(D.rows.map(r=>[r.sym,r.name])),slot=t=>Math.round((+t.slice(0,2)*60+ +t.slice(3)-540)/5),st5=i=>{const m=540+i*5;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const ch=[['Ticker',r=>r.s],['Days tested',r=>r.n,1],['Made a gain',r=>r.w,1],['Gain after costs',r=>r.c,1],['Average a day',r=>r.a,1],['Average after costs',r=>r.a-.001,1]];
+function ckdraw(){const k=ch[ci][1];cr.sort((a,b)=>{const x=k(a),y=k(b);return (x<y?-1:x>y?1:0)*cd});
+ $('ckh').innerHTML=ch.map((c,i)=>`<th class="${c[2]?'num':''}" aria-sort="${ci==i?(cd>0?'ascending':'descending'):'none'}"><button data-i="${i}">${c[0]}${ci==i?(cd>0?' ↑':' ↓'):''}</button></th>`).join('');
+ $('ckb').innerHTML=cr.map(r=>`<tr><td><b>${esc(r.s)}</b> ${esc(names[r.s]||'')}</td><td class="num">${r.n}</td><td class="num"><b>${p0(r.w)}</b></td><td class="num">${p0(r.c)}</td><td class="num ${cl(r.a)}">${p2(r.a)}</td><td class="num ${cl(r.a-.001)}">${p2(r.a-.001)}</td></tr>`).join('')}
+async function check(){
+ const a=slot($('ta').value),b=slot($('t_b').value),dir=+$('dir').value;$('ckw').hidden=true;$('ckn').textContent='';
+ if(!(a>=0&&b<157&&a<b)){$('big').textContent='Pick two times between 09:00 and 22:00, with the second at least 5 minutes later.';return}
+ try{await load()}catch{$('big').textContent='Could not load prices. Keep report_times.js in the same folder as this report.';return}
+ const nd=T.days.length,dy=Array.from({length:nd},()=>[0,0]);let n=0,w=0,c=0,z=0,s=0;cr=[];
+ for(const k in T.d){const v=T.d[k];let q={s:k,n:0,w:0,c:0,a:0};
+  for(let d=0;d<nd;d++){const x=v[d*157+a],y=v[d*157+b];if(x==-32768||y==-32768)continue;const X=1+x/1e4,Y=1+y/1e4,g=dir>0?X/Y-1:Y/X-1;q.n++;q.a+=g;if(g>0)q.w++;if(g==0)z++;if(g>.001)q.c++;dy[d][0]+=g;dy[d][1]++}
+  if(!q.n)continue;n+=q.n;w+=q.w;c+=q.c;s+=q.a;if(q.n>=20)cr.push({s:k,n:q.n,w:q.w/q.n,c:q.c/q.n,a:q.a/q.n})}
+ if(!n){$('big').textContent='No trades at those times.';return}
+ const m=dy.filter(d=>d[1]).map(d=>d[0]/d[1]),mu=m.reduce((x,y)=>x+y,0)/m.length,sd=Math.sqrt(m.reduce((x,y)=>x+(y-mu)**2,0)/(m.length-1)),t=mu/(sd/Math.sqrt(m.length)),A=dir>0?['Selling','buying back']:['Buying','selling'];
+ $('big').textContent=`${A[0]} at ${st5(a)} and ${A[1]} at ${st5(b)} made a gain ${(100*w/n).toFixed(1)}% of the time, or ${(100*c/n).toFixed(1)}% after costs.`;
+ $('ckn').textContent=`${n.toLocaleString()} trades over ${m.length} days, ${day(T.days[0])} to ${day(T.days[nd-1])}. The price was unchanged ${(100*z/n).toFixed(1)}% of the time. Average result ${p2(s/n)} a trade before costs and ${p2(s/n-.001)} after an assumed 0.10%; t-stat ${t.toFixed(2)}. For one ticker over about ${m.length} days, anything from ${Math.round(50-100/Math.sqrt(m.length))}% to ${Math.round(50+100/Math.sqrt(m.length))}% can easily be luck, and with ${cr.length} tickers some will land outside that by chance. Times are rounded to 5 minutes.`+(a<66||b>144?' Part of this falls outside normal US hours (14:30 to 21:00), where the real gap between buying and selling prices is wider.':'');
+ $('ckw').hidden=false;ckdraw()}
+$('ck').onsubmit=e=>{e.preventDefault();check()};$('dir').onchange=()=>{$('oth').textContent=$('dir').value>0?'buy back':'sell'};
+$('ckh').onclick=e=>{const b=e.target.closest('button');if(b){const i=+b.dataset.i;cd=ci==i?-cd:-1;ci=i;ckdraw();$('ckh').querySelector(`[data-i="${i}"]`).focus()}};
+const tab=n=>{for(const i of [1,2,3,4]){$('p'+i).hidden=i!=n;$('t'+i).setAttribute('aria-selected',i==n)}};
+$('t1').onclick=()=>tab(1);$('t2').onclick=()=>{tab(2);if(!T)check()};sdraw();
+let G=[],gsel=null;
+$('gt').innerHTML=D.rows.map(r=>r.sym).sort().map(s=>`<option value="${esc(s)}"${s=='NVDA'?' selected':''}>${esc(s)}${names[s]?' – '+esc(names[s]):''}</option>`).join('');
+async function grid(){
+ const s=$('gt').value.trim().toUpperCase(),mode=$('gh').value,cost=$('gc').checked?.001:0,fail=m=>{$('gb').textContent=m;$('gd').textContent=$('gn').textContent='';$('gg').innerHTML='';$('gs').innerHTML=''};
+ $('gpl').hidden=mode=='L';let tm=[],nd;G=[];gsel=null;
+ if(!names[s]&&!D.rows.some(r=>r.sym==s))return fail('Pick a ticker from the list. To add one, put it in tickers.csv and rerun the screener.');
+ if(mode=='L'){const r=D.srows.find(r=>r.sym==s);if(!r)return fail(`No long hourly history for ${s}. Try the 57-day view.`);
+  const coin=s.endsWith('-USD');tm=coin?Array.from({length:25},(_,i)=>String(i).padStart(2,'0')+':00'):['14:30','15:30','16:30','17:30','18:30','19:30','20:30','21:00'];nd=r.days;
+  let k=0;for(let a=0;a<tm.length-1;a++)for(let b=a+1;b<tm.length;b++){const g=r.grid[k++];G.push({a,b,v:g[0],w:g[1],h1:g[2],h2:g[3],n:nd})}}
+ else{try{await load()}catch{return fail('Could not load prices. Keep report_times.js in the same folder as this report.')}
+  const v=T.d[s];if(!v)return fail(`No 5-minute prices for ${s}.`);const st=+mode/5,full=$('gp').checked,ix=[];for(let i=full?0:66;i<=(full?156:144);i+=st)ix.push(i);tm=ix.map(st5);nd=T.days.length;const half=nd>>1;
+  for(let a=0;a<ix.length-1;a++)for(let b=a+1;b<ix.length;b++){let n=0,w=0,t=0,n1=0,t1=0;for(let d=0;d<nd;d++){const x=v[d*157+ix[a]],y=v[d*157+ix[b]];if(x==-32768||y==-32768)continue;const g=(1+y/1e4)/(1+x/1e4)-1;n++;t+=g;if(g>0)w++;if(d<half){n1++;t1+=g}}
+   if(n>=10)G.push({a,b,v:t/n,w:w/n,h1:n1?t1/n1:0,h2:n>n1?(t-t1)/(n-n1):0,n})}}
+ if(!G.length)return fail(`Not enough trades in ${s} to fill the grid.`);
+ G.forEach((g,i)=>{g.i=i;g.s=g.v-cost;g.ta=tm[g.a];g.tb=tm[g.b]});
+ const lim=Math.max(.0005,...G.map(g=>Math.abs(g.s))),at={};G.forEach(g=>at[g.a+'_'+g.b]=g);const many=tm.length>16,wide=tm.length>28;
+ $('gg').className=many?'fine':'';$('gg').style.minWidth=(tm.length*(many?34:48)+52)+'px';
+ $('gg').innerHTML=`<thead><tr><th class="ax">Buy ↓<br>Sell →</th>${tm.slice(1).map(t=>`<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${tm.slice(0,-1).map((t,a)=>`<tr><th scope="row">${t}</th>${tm.slice(1).map((_,j)=>{const g=at[a+'_'+(j+1)];return g?`<td data-k="${g.i}" style="background:color-mix(in srgb,var(${g.s>=0?'--pos':'--neg'}) ${(55*Math.abs(g.s)/lim).toFixed(1)}%,var(--page))">${(g.s<0?'−':'')+Math.abs(g.s*100).toFixed(2)}</td>`:'<td></td>'}).join('')}</tr>`).join('')}</tbody>`;
+ $('gs').innerHTML=`<span>Loss ${p2(-lim)}</span><i></i><span>Gain ${p2(lim)}</span><span>Figures in the squares are %</span>`;
+ const best=G.reduce((x,y)=>y.s>x.s?y:x);gsel=best;show(best);
+ const same=G.filter(g=>(g.h1>0)==(g.h2>0)).length;
+ $('gn').textContent=`${s}, ${nd} trading days, ${cost?'after':'before'} costs. The best square is one pick out of ${G.length}, so some of its gain is luck. Compare the two halves of the history: a real pattern shows up in both. Here ${Math.round(100*same/G.length)}% of squares had the same sign in both halves. Blank squares would mean selling before buying${mode=='L'?'':', or too few trades'}.`;
+}
+function show(g){const cost=$('gc').checked?.001:0,b=G.reduce((x,y)=>y.s>x.s?y:x);
+ $('gb').textContent=`${g==b?'Best square: buy':'Buy'} at ${g.ta}, sell at ${g.tb}: average ${p2(g.s)}`;
+ $('gd').textContent=`Price rose on ${(g.w*100).toFixed(0)}% of ${g.n} days. ${cost?'Before':'After'} costs the average is ${p2(cost?g.v:g.v-.001)}. First half of the history ${p2(g.h1-cost)}, second half ${p2(g.h2-cost)}.`;
+ document.querySelectorAll('#gg td.on').forEach(x=>x.classList.remove('on'));document.querySelector(`#gg td[data-k="${g.i}"]`)?.classList.add('on')}
+const cell=e=>{const c=e.target.closest('td[data-k]');return c&&G[+c.dataset.k]};
+$('gg').onpointerover=e=>{const g=cell(e);if(g)show(g)};$('gg').onpointerleave=()=>gsel&&show(gsel);$('gg').onclick=e=>{const g=cell(e);if(g){gsel=g;show(g)}};
+$('gf').onsubmit=e=>{e.preventDefault();grid()};$('gf').onchange=grid;$('t3').onclick=()=>{tab(3);if(!G.length)grid()};
+const US8=['14:30','15:30','16:30','17:30','18:30','19:30','20:30','21:00'],mins=t=>+t.slice(0,2)*60+ +t.slice(3),coin=s=>s.endsWith('-USD'),SR=Object.fromEntries(D.srows.map(r=>[r.sym,r]));let KS=null,KL=null;
+const gridAt=(r,a,b,w)=>r.grid[a*(w-1)-a*(a-1)/2+(b-a-1)];
+function long(){if(KL)return KL;KL=[];for(const r of D.srows){const T=coin(r.sym)?Array.from({length:25},(_,i)=>String(i).padStart(2,'0')+':00'):US8;let k=0;for(let a=0;a<T.length-1;a++)for(let b=a+1;b<T.length;b++){const g=r.grid[k++];KL.push({s:r.sym,ta:T[a],tb:T[b],v:g[0],w:g[1],h1:g[2],h2:g[3],n:r.days})}}return KL}
+async function short(){if(KS)return KS;await load();KS=[];const nd=T.days.length,half=nd>>1;
+ for(const s in T.d){const v=T.d[s];for(let a=66;a<144;a+=3)for(let b=a+3;b<145;b+=3){let n=0,w=0,t=0,n1=0,t1=0;for(let d=0;d<nd;d++){const x=v[d*157+a],y=v[d*157+b];if(x==-32768||y==-32768)continue;const g=(1+y/1e4)/(1+x/1e4)-1;n++;t+=g;if(g>0)w++;if(d<half){n1++;t1+=g}}
+  if(n>=40&&n1>9&&n-n1>9)KS.push({s,ta:st5(a),tb:st5(b),v:t/n,w:w/n,h1:t1/n1,h2:(t-t1)/(n-n1),n})}}return KS}
+function near(x){const r=SR[x.s];if(!r||coin(x.s))return null;const c=(m,from)=>{let b=from;for(let i=from;i<8;i++)if(Math.abs(mins(US8[i])-m)<=Math.abs(mins(US8[b])-m))b=i;return b};const a=Math.min(6,c(mins(x.ta),0)),b=c(mins(x.tb),a+1);return {v:gridAt(r,a,b,8)[0],t:US8[a]+' to '+US8[b]}}
+async function top10(){
+ const L=$('kh').value=='L',cost=$('kc').checked?.001:0;let all;try{all=L?long():await short()}catch{$('kb').textContent='Could not load prices. Keep report_times.js in the same folder as this report.';$('kt').innerHTML='';return}
+ const seen=new Set,top=[];for(const x of [...all].sort((p,q)=>q.v-p.v)){if($('ko').checked&&seen.has(x.s))continue;seen.add(x.s);top.push(x);if(top.length==10)break}
+ const vs=top.flatMap(x=>[x.v-cost,x.h1-cost,x.h2-cost,0]),lo=Math.min(...vs),hi=Math.max(...vs),pad=(hi-lo)*.04,X=v=>((v-lo+pad)/(hi-lo+2*pad)*100).toFixed(2),
+ bar=v=>`<span class="b ${v<0?'n':''}" style="left:${X(Math.min(0,v))}%;width:${(X(Math.max(0,v))-X(Math.min(0,v))).toFixed(2)}%"></span>`,z=`<span class="z" style="left:${X(0)}%"></span>`,t=top[0];
+ $('kb').textContent=`${t.s}: buy at ${t.ta}, sell at ${t.tb}, average ${p2(t.v-cost)} a trade`;
+ $('kn').textContent=`Best of ${all.length.toLocaleString()} ticker and time combinations, ${cost?'after':'before'} costs, UK times. When the two dots sit far apart, the gain came mostly from one half of the period.`+(L?'':' The last column shows the closest hourly times over almost 3 years. That includes these 57 days.');
+ $('kt').innerHTML=`<thead><tr><th class="num">#</th><th>Ticker</th><th>Buy and sell</th><th>Average gain and each half</th><th class="num">Average</th><th class="num">Days up</th>${L?'':'<th class="num">Over 3 years</th>'}</tr></thead><tbody>`+top.map((x,i)=>{const [d0,d1]=coin(x.s)?[0,1440]:[870,1260],p=m=>(m-d0)/(d1-d0)*100,q=L?null:near(x);
+  return `<tr><td class="num">${i+1}</td><td class="nm"><a href="#" data-s="${esc(x.s)}" title="Open the grid for ${esc(x.s)}">${esc(x.s)}</a><small>${esc(names[x.s]||'')}</small></td><td>${x.ta} to ${x.tb}<div class="day" aria-hidden="true"><i style="left:${p(mins(x.ta))}%;width:${p(mins(x.tb))-p(mins(x.ta))}%"></i></div></td><td><div class="plot">${z}${bar(x.v-cost)}<span class="kd h1" style="left:${X(x.h1-cost)}%"></span><span class="kd h2" style="left:${X(x.h2-cost)}%"></span></div><small>First ${p2(x.h1-cost)}, second ${p2(x.h2-cost)}</small></td><td class="num"><b class="${cl(x.v-cost)}">${p2(x.v-cost)}</b></td><td class="num">${p0(x.w)}<small>of ${x.n}</small></td>${L?'':`<td class="num">${q?`<span class="${cl(q.v-cost)}">${p2(q.v-cost)}</span><small>${q.t}</small>`:'–'}</td>`}</tr>`}).join('')+'</tbody>';
+ const pick=[...all].sort((p,q)=>q.h1-p.h1).slice(0,10),m=k=>pick.reduce((s,x)=>s+x[k],0)/10-cost,A=m('h1'),B=m('h2'),l2=Math.min(0,A,B),r2=Math.max(0,A,B),Y=v=>(v-l2)/(r2-l2)*100;
+ $('kw').textContent=`This test pretends we only had the first half of the period, takes the ten best combinations at that point, and follows them through the second half. ${B<=0?'They went on to lose money on average.':B<A/2?'Most of the gain disappeared.':'Much of the gain carried on.'}`;
+ $('kp').innerHTML=[['First half, when picked',A],['Second half, what came next',B]].map(([n,v])=>`<span>${n}</span><div class="plot"><span class="z" style="left:${Y(0)}%"></span><span class="b ${v<0?'n':''}" style="left:${Y(Math.min(0,v))}%;width:${Math.abs(Y(v)-Y(0))}%"></span></div><b class="${cl(v)}">${p2(v)}</b>`).join('');
+}
+$('kf').onchange=top10;$('kf').onsubmit=e=>e.preventDefault();$('t4').onclick=()=>{tab(4);if(!$('kt').innerHTML)top10()};
+$('kt').onclick=e=>{const a=e.target.closest('a[data-s]');if(a){e.preventDefault();$('gt').value=a.dataset.s;$('gh').value=$('kh').value=='L'?'L':'15';$('gc').checked=$('kc').checked;tab(3);grid();scrollTo(0,0)}};
+</script></body></html>

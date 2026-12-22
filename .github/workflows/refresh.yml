@@ -1,0 +1,34 @@
+name: Refresh report
+on:
+  schedule:
+    - cron: "17 6 * * 2-6"   # 06:17 UTC, Tuesday to Saturday: after each US trading day
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      TZ: Europe/London
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python screener.py
+      - run: python check_report.py   # stops here, keeping the old page, if the data is incomplete
+      - run: mkdir site && cp report.html site/index.html && cp report_times.js report.csv site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

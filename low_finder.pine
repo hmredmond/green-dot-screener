@@ -1,0 +1,65 @@
+//@version=6
+// Low Finder: WaveTrend green and red dots.
+// WaveTrend formula: LazyBear. Layout and defaults modelled on the open-source
+// "VuManChu Cipher B + Divergences". Independent rewrite; not financial advice.
+indicator("Low Finder (WaveTrend)", shorttitle = "Low Finder", overlay = false)
+
+chLen    = input.int(9,  "Channel length", minval = 1)
+avgLen   = input.int(12, "Average length", minval = 1)
+maLen    = input.int(3,  "Signal length",  minval = 1)
+osLine   = input.float(-40, "Lower white line (drawn)")
+obLine   = input.float(60,  "Upper white line (drawn)")
+buyLvl   = input.float(-53, "Green dot needs wave at or below")
+sellLvl  = input.float(53,  "Red dot needs wave at or above")
+confirm  = input.bool(true, "Only show big dots once the bar has closed")
+showRsi  = input.bool(true, "Show RSI")
+showSto  = input.bool(true, "Show Stochastic RSI")
+
+// WaveTrend
+esa = ta.ema(hlc3, chLen)
+dev = ta.ema(math.abs(hlc3 - esa), chLen)
+ci  = dev == 0 ? 0.0 : (hlc3 - esa) / (0.015 * dev)
+wt1 = ta.ema(ci, avgLen)
+wt2 = ta.sma(wt1, maLen)
+
+up   = ta.crossover(wt1, wt2)
+down = ta.crossunder(wt1, wt2)
+ok   = not confirm or barstate.isconfirmed
+buy  = up and wt2 <= buyLvl and ok
+sell = down and wt2 >= sellLvl and ok
+
+// Regular bullish divergence: price makes a lower low, the wave a higher low.
+// Needs 2 later bars to confirm, so it is drawn 2 bars back.
+botFractal = wt2[4] > wt2[2] and wt2[3] > wt2[2] and wt2[2] < wt2[1] and wt2[2] < wt2 and wt2[2] <= osLine
+var float prevWave = na
+var float prevLow  = na
+bullDiv = false
+if botFractal and barstate.isconfirmed
+    bullDiv := not na(prevWave) and low[2] < prevLow and wt2[2] > prevWave
+    prevWave := wt2[2]
+    prevLow  := low[2]
+
+// RSI and Stochastic RSI
+rsiVal = ta.rsi(close, 14)
+rsiLog = ta.rsi(math.log(close), 14)
+stoK   = ta.sma(ta.stoch(rsiLog, rsiLog, rsiLog, 14), 3)
+
+plot(wt1, "Wave 1", color = #4fb8e8, style = plot.style_area)
+plot(wt2, "Wave 2", color = #2a4fd0, style = plot.style_area)
+plot(showRsi ? rsiVal : na, "RSI", color = rsiVal <= 30 ? color.lime : rsiVal >= 60 ? color.orange : #d58be8, linewidth = 2)
+plot(showSto ? stoK : na, "Stoch RSI", color = #4fe0d0, linewidth = 2)
+
+hline(0, "Zero", color = color.gray, linestyle = hline.style_solid)
+hline(100, "Top", color = color.white, linestyle = hline.style_dotted)
+plot(obLine, "Upper white line", color = color.white)
+plot(osLine, "Lower white line", color = color.white)
+
+plot(up or down ? wt2 : na, "Crosses", color = up ? #a5f5cf : #f5b566, style = plot.style_circles, linewidth = 4)
+plotshape(buy ? -107.0 : na, "Green dot", shape.circle, location.absolute, #3fff00, size = size.tiny)
+plotshape(sell ? 105.0 : na, "Red dot", shape.circle, location.absolute, color.red, size = size.tiny)
+plotshape(bullDiv ? -118.0 : na, "Bullish divergence", shape.triangleup, location.absolute, color.lime, offset = -2, size = size.tiny)
+
+alertcondition(buy, "Green dot", "WaveTrend crossed up from oversold")
+alertcondition(ta.crossunder(wt2, osLine), "Dropped below white line", "Wave fell below the white line")
+alertcondition(sell, "Red dot", "WaveTrend crossed down from overbought")
+alertcondition(bullDiv, "Bullish divergence", "Price lower low, wave higher low")
