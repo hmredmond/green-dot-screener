@@ -19,6 +19,7 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     env:
       TZ: Europe/London
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,8 +28,15 @@ jobs:
       - run: python screener.py
       - run: python check_report.py   # stops here, keeping the old page, if the data is incomplete
       - run: mkdir site && cp report.html site/index.html && cp report_times.js report.csv site/
-      - uses: actions/upload-pages-artifact@v3
+      - id: upload
+        uses: actions/upload-pages-artifact@v3
         with:
           path: site
       - id: deploy
         uses: actions/deploy-pages@v4
+      # Runs once a CLOUDFLARE_API_TOKEN secret (Cloudflare Pages: Edit) has been added to this repository
+      - name: Publish to Cloudflare
+        if: ${{ !cancelled() && steps.upload.outcome == 'success' && env.CLOUDFLARE_API_TOKEN != '' }}
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 pages deploy site --project-name green-dot-screener --branch main
