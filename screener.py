@@ -31,6 +31,17 @@ def load(sym):
 def red_dots(w1, w2):
     return [i for i in range(WARM, len(w1)) if w1[i-1] > w2[i-1] and w1[i] <= w2[i] and w2[i] >= SELL]
 
+def after(b, i): return b[i+13][4] / b[i+1][1] - 1          # change over the 13 weeks after a dot
+
+def grade(good, n):
+    """Colour for a track record: 2 in 3 or better is good, under half is poor, under 5 dots is too few to say."""
+    return "few" if n < 5 else "good" if good / n >= 2 / 3 else "poor" if good / n < .5 else "mixed"
+
+def record(b, n, g, r):
+    G = [after(b, i) for i in g if i + 13 < n]; R = [after(b, i) for i in r if i + 13 < n]
+    one = lambda v, w: dict(w=w, n=len(v), avg=st.mean(v) if v else None, c=grade(w, len(v)))
+    return dict(g=one(G, sum(x > 0 for x in G)), r=one(R, sum(x < 0 for x in R)))   # a red dot worked if the price fell
+
 def analyse(sym, name):
     b = load(sym); n = len(drop_open_bar(b, "1wk", sym.endswith("-USD")))   # signals use closed weeks only
     if n < WARM + 5: raise ValueError("not enough history")
@@ -56,7 +67,7 @@ def analyse(sym, name):
     elif w2[-1] <= LINE: sig, why = "WATCH", "Below the white line, no fresh dot"
     else: sig, why = "IGNORE", "No current signal"
     row = dict(sym=sym, name=name, sig=sig, why=why, form=forming, new=sig in ("BUY", "SELL") and max(lg, lr) == n - 1, price=price, wave=round(w2[-1], 1),
-               rsi=round(rsi([x[4] for x in b])[-1], 1), dots=trades[-3:][::-1], done=next((t for t in reversed(trades) if t["red"]), None), n=len(g),
+               rsi=round(rsi([x[4] for x in b])[-1], 1), rec=record(b, n, g, r), dots=trades[-3:][::-1], done=next((t for t in reversed(trades) if t["red"]), None), n=len(g),
                since=n - 1 - lg if g else None, last=str(b[n-1][0]))
     k = max(0, len(b) - 262); f = lambda j: [float(f"{x[j]:.5g}") for x in b[k:]]      # last 5 years, for the charts
     row["_c"] = dict(w=[(x[0] - dt.date(1970, 1, 5)).days // 7 for x in b[k:]], o=f(1), h=f(2), l=f(3), c=f(4),
@@ -79,6 +90,7 @@ def evidence(res):
             out.append(dict(label=label, n=len(r), win=sum(x > 0 for x in r) / len(r), avg=st.mean(r), norm=st.mean(a),
                             edge=st.mean(r) - st.mean(a), t=cluster_t([(x[0], x[1] - x[2]) for x in rows]), note=note))
     B, S, good, bad, T, base = [], [], [], [], [], []
+    past = {(d, c): [] for d in "gr" for c in ("good", "mixed", "poor")}
     for _, b, n, g, r, tr in res:
         f = [b[i+13][4] / b[i+1][1] - 1 for i in range(WARM, n - 13)]
         if len(f) < 50: continue
@@ -89,10 +101,17 @@ def evidence(res):
             x = (b[i][0], b[i+13][4] / b[i+1][1] - 1, mu); B.append(x)
             p = [t for t in tr[:k] if t["i"] + 13 < i][-3:]     # only results known by then
             if len(p) == 3: (good if all(t["g13"] > 0 for t in p) else bad).append(x)
+        for d, sig, ok in (("g", g, lambda x: x > 0), ("r", r, lambda x: x < 0)):     # grade using only what was known then
+            for i in sig:
+                if i + 13 >= n: continue
+                p = [after(b, k) for k in sig if k + 13 < i]; c = grade(sum(map(ok, p)), len(p))
+                if c != "few": past[d, c].append((b[i][0], after(b, i), mu))
         S += [(b[i][0], b[i+13][4] / b[i+1][1] - 1, mu) for i in r if i + 13 < n]
         T += [(b[t["i"]][0], math.log1p(t["gain"]), drift * t["weeks"]) for t in tr if t["gain"] is not None and t["weeks"] >= 1]
     add("Green dot, next 13 weeks", B); add("Red dot, next 13 weeks", S)
     add("Green dot when that ticker's last 3 all won", good); add("Green dot when they did not all win", bad)
+    for d, w in (("g", "Green"), ("r", "Red")):
+        for c in ("good", "mixed", "poor"): add(f"{w} dot when its past record was {c}", past[d, c])
     add("Buy green dot, sell at red dot (log return, open trades included)", T)
     return out, (sum(x > 0 for x in base) / len(base) if base else None)
 
@@ -142,10 +161,11 @@ def main():
     page = (HERE / "report_template.html").read_text()
     (HERE / "report.html").write_text(page.replace("/*DATA*/null", json.dumps(data).replace("<", "\\u003c")))
     with open(HERE / "report.csv", "w", newline="") as f:
-        w = csv.writer(f); w.writerow(["ticker", "name", "signal", "reason", "price", "wave", "rsi", "weeks_since_last_dot", "last_done_green", "last_done_red", "last_done_gain", "last_done_weeks"] +
+        w = csv.writer(f); w.writerow(["ticker", "name", "signal", "reason", "price", "wave", "rsi", "weeks_since_last_dot", "green_record", "green_rose", "green_dots", "red_record", "red_fell", "red_dots", "last_done_green", "last_done_red", "last_done_gain", "last_done_weeks"] +
             [f"dot{k}_{c}" for k in (1, 2, 3) for c in ("week", "gain", "status", "weeks_held", "gain_13w", "weeks_since_previous_dot")])
         for r in rows:
             l = [r["sym"], r["name"], r["sig"], r["why"], round(r["price"], 4), r["wave"], r["rsi"], r["since"]]
+            for k in "gr": q = r["rec"][k]; l += [q["c"], q["w"], q["n"]]
             z = r["done"]; l += [z["date"], z["red"], round(z["gain"], 4), z["weeks"]] if z else [""] * 4
             for t in r["dots"]:
                 p = lambda v: "" if v is None else round(v, 4)
