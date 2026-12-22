@@ -31,7 +31,7 @@ jobs:
           restore-keys: state-
       - run: python screener.py
       - run: python check_report.py   # stops here, keeping the old page, if the data is incomplete
-      - run: mkdir site && cp report.html site/index.html && cp report_times.js report_charts.js report.csv site/
+      - run: mkdir site && cp report.html site/index.html && cp report_times.js report_charts.js report.csv favicon.svg icon.png site/
       - name: Publish to Cloudflare
         run: npx --yes wrangler@4 pages deploy site --project-name green-dot-screener --branch main
       - name: Keep today's signals for next time

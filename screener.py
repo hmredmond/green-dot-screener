@@ -130,7 +130,7 @@ def main():
     for j in jobs:
         if j[2]: print("no intraday data:", j[2])
     srows = sorted((x[0] for x in tim), key=lambda r: -r["t"]); ssum = summary(tim, fine) if tim else None
-    data = dict(chg=changes(rows, days[-1]), srows=srows, ssum=ssum, rows=rows, ev=ev, base=base, skipped=bad, made=dt.datetime.now().strftime("%d %b %Y, %H:%M"))
+    data = dict(chg=changes(rows, days[-1]), srows=srows, ssum=ssum, rows=rows, ev=ev, base=base, skipped=bad, at=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
     page = (HERE / "report_template.html").read_text()
     (HERE / "report.html").write_text(page.replace("/*DATA*/null", json.dumps(data).replace("<", "\\u003c")))
     with open(HERE / "report.csv", "w", newline="") as f:
