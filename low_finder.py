@@ -30,10 +30,10 @@ def fetch(sym, interval="1wk"):
         else: bars[d] = (d, o, h, l, c)
     return [bars[k] for k in sorted(bars)]
 
-def drop_open_bar(b, interval):
+def drop_open_bar(b, interval, coin=False, today=None):
     """Remove the bar still being formed: its dot can vanish before the close."""
-    today = dt.datetime.now(dt.timezone.utc).date()
-    span = 7 if interval == "1wk" else 1
+    today = today or dt.datetime.now(dt.timezone.utc).date()
+    span = (7 if coin else 5) if interval == "1wk" else 1   # a share's week is finished by Saturday
     return b[:-1] if b and today < b[-1][0] + dt.timedelta(days=span) else b
 
 def ema(x, n):
@@ -79,7 +79,7 @@ def fwd(b, i, n):  # enter at the next bar's open, exit n bars later at the clos
 def cmd_scan(syms, iv, line):
     print(f"{'ticker':9}{'price':>10}{'wave':>8}{'RSI':>6}  state ({iv}, dot level {line:g})")
     for s in syms:
-        b = fetch(s, iv); closed = drop_open_bar(b, iv); live = len(closed) < len(b)
+        b = fetch(s, iv); closed = drop_open_bar(b, iv, s.endswith("-USD")); live = len(closed) < len(b)
         w1, w2 = wavetrend(b); n = len(closed) - 1
         d = dots(w1, w2, line)
         if n in d: msg = f"GREEN DOT, confirmed (bar of {b[n][0]})"

@@ -5,38 +5,37 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
-  group: pages
+  group: refresh
   cancel-in-progress: false
 jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     env:
       TZ: Europe/London
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
+      - name: Check the Cloudflare token is set
+        run: test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Add the CLOUDFLARE_API_TOKEN secret (Account, Cloudflare Pages, Edit)"; exit 1; }
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+      - name: Fetch the last update's signals
+        uses: actions/cache/restore@v4
+        with:
+          path: state.json
+          key: state-${{ github.run_id }}
+          restore-keys: state-
       - run: python screener.py
       - run: python check_report.py   # stops here, keeping the old page, if the data is incomplete
-      - run: mkdir site && cp report.html site/index.html && cp report_times.js report.csv site/
-      - id: upload
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-      - id: deploy
-        uses: actions/deploy-pages@v4
-      # Runs once a CLOUDFLARE_API_TOKEN secret (Cloudflare Pages: Edit) has been added to this repository
+      - run: mkdir site && cp report.html site/index.html && cp report_times.js report_charts.js report.csv site/
       - name: Publish to Cloudflare
-        if: ${{ !cancelled() && steps.upload.outcome == 'success' && env.CLOUDFLARE_API_TOKEN != '' }}
-        env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4 pages deploy site --project-name green-dot-screener --branch main
+      - name: Keep today's signals for next time
+        uses: actions/cache/save@v4
+        with:
+          path: state.json
+          key: state-${{ github.run_id }}

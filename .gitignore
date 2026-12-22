@@ -4,5 +4,7 @@ __pycache__/
 report.html
 report.csv
 report_times.js
+report_charts.js
+state.json
 site/
 .DS_Store

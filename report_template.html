@@ -26,10 +26,10 @@ main.wrap{padding-top:var(--space-lg);padding-bottom:48px}[hidden]{display:none!
 .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-md);box-shadow:var(--shadow);margin-bottom:var(--space-lg)}
 .pad{padding:var(--space-lg)}.scroll{overflow-x:auto}.hint{color:var(--text2);margin:0 0 12px;max-width:80ch}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:10px 10px;border-top:1px solid var(--border);vertical-align:top;white-space:nowrap}
+th,td{text-align:left;padding:10px 8px;border-top:1px solid var(--border);vertical-align:top;white-space:nowrap}
 thead th{border-top:0;font-size:12px;color:var(--text2);font-weight:600}
 th button{all:unset;cursor:pointer}th button:focus-visible{outline:3px solid var(--accent)}
-.num{text-align:right}small{display:block;font-size:12px;color:var(--text2)}td.wrapt{white-space:normal;min-width:150px}td.nm small{white-space:normal;max-width:150px}
+.num{text-align:right}small{display:block;font-size:12px;color:var(--text2)}td.wrapt{white-space:normal;min-width:120px}td.nm small{white-space:normal;max-width:150px}
 .sig{font-weight:700}.BUY,.up{color:var(--up)}.SELL,.down{color:var(--down)}.WATCH{color:var(--warn)}.IGNORE{color:var(--text2)}
 b.up,b.down{font-weight:600}
 h3{font-size:14px;margin:16px 0 6px}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text2)}.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
@@ -48,12 +48,32 @@ h3{font-size:14px;margin:16px 0 6px}.legend{display:flex;gap:16px;flex-wrap:wrap
 #kt td{vertical-align:middle}#kt th,#kt td{padding-left:8px;padding-right:8px}#kt td.nm small{max-width:120px}#kt a{color:var(--accent-text);font-weight:700}.day{position:relative;width:105px;height:10px;border-radius:5px;background:var(--border)}.day i{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--c2)}
 .plot{position:relative;min-width:200px;height:26px}.plot .z{position:absolute;top:0;bottom:0;width:1px;background:var(--text2)}.plot .b{position:absolute;top:6px;height:14px;background:var(--c0);border-radius:0 4px 4px 0}.plot .b.n{border-radius:4px 0 0 4px}.plot .kd{position:absolute;top:7px;margin-left:-6px;box-shadow:0 0 0 2px var(--card)}
 #kp{display:grid;grid-template-columns:max-content 1fr max-content;gap:10px 14px;align-items:center;max-width:720px}#kp .plot{min-width:120px}
+#hl{font-size:24px;line-height:1.25;margin:2px 0 8px}#todo{list-style:none;margin:16px 0 0;padding:0}#todo li{display:grid;grid-template-columns:92px 1fr;gap:16px;padding:14px 0;border-top:1px solid var(--border)}#todo b{font-weight:600}#todo p{margin:2px 0 0;color:var(--text2);max-width:75ch}
+.tag{align-self:start;text-align:center;border:1px solid currentColor;border-radius:var(--radius-pill);padding:3px 0;font-size:12px;font-weight:600}.tag.Check{color:var(--down)}.tag.Research{color:var(--up)}.tag.Wait{color:var(--warn)}.tag.Skip{color:var(--text2)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--space-lg)}.cols .card{margin:0}.it{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--border)}.it small{display:inline;margin-left:6px}.it>span:last-child{white-space:nowrap}
+.lk{all:unset;cursor:pointer;color:var(--accent-text);font-weight:600;text-decoration:underline}.lk:focus-visible{outline:3px solid var(--accent)}#old{color:var(--warn);font-weight:600}
+@media(max-width:560px){#todo li{grid-template-columns:1fr;gap:6px}.tag{justify-self:start;padding:3px 14px}.tabs{overflow-x:auto;white-space:nowrap}}
+:root[data-theme=light]{--dg:#16a34a;--dr:#dc2626}:root[data-theme=dark]{--dg:#4ade80;--dr:#ff6b6b}
+dialog{width:min(1100px,calc(100vw - 24px));max-height:calc(100vh - 32px);overflow:auto;border:1px solid var(--border);border-radius:16px;background:var(--card);color:var(--text);padding:var(--space-lg)}dialog::backdrop{background:rgba(0,0,0,.6)}
+.ch{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}#cc{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-pill);padding:8px 18px;cursor:pointer;font-weight:600}
+.legend .kd.dg{background:var(--dg);border-color:var(--dg)}.legend .kd.dr{background:var(--dr);border-color:var(--dr)}
+#cx{position:relative;touch-action:pan-y}#cx svg{display:block}#cx text{fill:var(--text2);font-size:12px}#cx text.pl{fill:var(--text);font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:3px}
+#ctip{position:absolute;top:30px;pointer-events:none;background:var(--card);border:1px solid var(--border);border-radius:6px;box-shadow:var(--shadow);padding:6px 10px;font-size:12px;white-space:nowrap}
 </style></head><body>
 <button id="theme">Dark</button>
 <header><div class="wrap"><h1>Green-dot screener</h1><p id="sub"></p></div></header>
 <main class="wrap">
-<div class="tabs" role="tablist"><button role="tab" id="t1" aria-controls="p1" aria-selected="true">Green dots</button><button role="tab" id="t2" aria-controls="p2" aria-selected="false">Time of day</button><button role="tab" id="t3" aria-controls="p3" aria-selected="false">Buy and sell grid</button><button role="tab" id="t4" aria-controls="p4" aria-selected="false">Top 10</button></div>
-<div id="p1" role="tabpanel" aria-labelledby="t1">
+<div class="tabs" role="tablist"><button role="tab" id="t0" aria-controls="p0" aria-selected="true">Today</button><button role="tab" id="t1" aria-controls="p1" aria-selected="false">Green dots</button><button role="tab" id="t2" aria-controls="p2" aria-selected="false">Time of day</button><button role="tab" id="t3" aria-controls="p3" aria-selected="false">Buy and sell grid</button><button role="tab" id="t4" aria-controls="p4" aria-selected="false">Top 10</button></div>
+<div id="p0" role="tabpanel" aria-labelledby="t0">
+<section class="card pad"><p class="hint" id="hd0" style="margin:0"></p><h2 id="hl"></h2><p class="hint" id="mk"></p><p id="old" hidden></p><ol id="todo"></ol></section>
+<section class="card pad"><h2>What I own</h2><p class="hint">Add your tickers to see their signals here. The list is saved only in this browser and never leaves it.</p>
+<form class="chk" id="of"><label>Tickers <input id="oi" placeholder="NVDA, AAPL" autocomplete="off"></label><button>Save</button></form><div id="ol" aria-live="polite"></div></section>
+<div class="cols"><section class="card pad"><h2>Changed since last update</h2><div id="cg"></div></section>
+<section class="card pad"><h2>Newest green dots</h2><p class="hint">Buy signals from the last finished week. The percentage is how the green dot before this one turned out: “in” means a red dot has ended it, “so far” means it is still waiting for one.</p><div id="nb"></div></section>
+<section class="card pad"><h2>Newest red dots</h2><p class="hint">Sell signals from the last finished week</p><div id="ns"></div></section>
+<section class="card pad"><h2>Could turn this week</h2><p class="hint" id="fh"></p><div id="nf"></div></section></div>
+</div>
+<div id="p1" role="tabpanel" aria-labelledby="t1" hidden>
 <div class="bar" id="bar"></div>
 <div class="card scroll"><table><thead><tr id="hd"></tr></thead><tbody id="tb"></tbody></table></div>
 <section class="card pad"><h2>Has this worked in the past?</h2>
@@ -62,7 +82,7 @@ h3{font-size:14px;margin:16px 0 6px}.legend{display:flex;gap:16px;flex-wrap:wrap
 <p class="hint" id="base" style="margin-top:12px"></p></section>
 <section class="card pad"><h2>How to read it</h2>
 <p class="hint"><b>Buy</b>: a green dot in the last two closed weeks. <b>Sell</b>: a red dot in the last two closed weeks. <b>Watch</b>: oversold, or a dot is forming but unconfirmed. <b>Ignore</b>: nothing current. Labels follow these rules only and know nothing about news, earnings or your situation.</p>
-<p class="hint"><b>Gain</b> runs from the Monday open after a green dot to the open after the next red dot, or to the latest price if there has been no red dot yet (“still open”). Fees and dividends are left out. This is not financial advice.</p>
+<p class="hint"><b>Gain</b> runs from the Monday open after a green dot to the open after the next red dot, or to the latest price if there has been no red dot yet (“so far”), so those have no finished result. <b>Last green to red</b> is the most recent green dot that has since had its red dot, so it leaves out any still waiting. Dates are the weeks of the dots. Fees and dividends are left out. This is not financial advice.</p>
 <p class="hint" id="skip"></p></section>
 </div>
 <div id="p2" role="tabpanel" aria-labelledby="t2" hidden>
@@ -99,19 +119,26 @@ h3{font-size:14px;margin:16px 0 6px}.legend{display:flex;gap:16px;flex-wrap:wrap
 <div class="scroll"><table id="kt"></table></div></section>
 <section class="card pad"><h2>Do past winners keep winning?</h2><p class="hint" id="kw"></p><div id="kp"></div></section></div>
 </main>
+<dialog id="cd" aria-labelledby="ct"><div class="ch"><div><h2 id="ct"></h2><p class="hint" id="cs" style="margin:0"></p></div><button id="cc" aria-label="Close chart">Close</button></div>
+<div class="bar" id="cy" style="margin:12px 0"><button data-y="1">1 year</button><button data-y="3">3 years</button><button data-y="5">5 years</button><button id="cg2">Buy and sell times</button></div>
+<div class="legend"><span><i class="kd dg"></i>Green dot (buy), with that week's closing price</span><span><i class="kd dr"></i>Red dot (sell)</span></div>
+<div id="cx"></div><div class="scroll" id="cl"></div>
+<p class="hint" style="margin:12px 0 0">One candle per week. Gains run from the open after the green dot to the open after the red dot, so they differ slightly from the prices shown at the dots.</p></dialog>
 <script>
+const lk=s=>`<button class="lk" data-go="${esc(s)}" title="Open chart">${esc(s)}</button>`;
 const D=/*DATA*/null,$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pc=v=>v==null?'–':(v>=0?'+':'−')+Math.abs(v*100).toFixed(1)+'%',cl=v=>v==null?'':v>=0?'up':'down';
 const day=s=>new Date(s+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 const wk=n=>n+(n==1?' week':' weeks'),rank={BUY:0,SELL:1,WATCH:2,IGNORE:3},cap=s=>s[0]+s.slice(1).toLowerCase();
-const cols=[['Ticker',r=>r.sym],['Signal',r=>rank[r.sig]],['Price',r=>r.price,1],['Wave',r=>r.wave,1],['Latest green dot',r=>r.dots[0]?.gain],['2nd latest',r=>r.dots[1]?.gain],['3rd latest',r=>r.dots[2]?.gain]];
+const cols=[['Ticker',r=>r.sym],['Signal',r=>rank[r.sig]],['Wave',r=>r.wave,1],['Last green to red',r=>r.done?.gain],['Latest green dot',r=>r.dots[0]?.gain],['2nd latest',r=>r.dots[1]?.gain],['3rd latest',r=>r.dots[2]?.gain]];
 let f=D.rows.some(r=>r.sig=='BUY')?'BUY':'ALL',q='',sc=null,dir=1;
-const dot=d=>!d?'<td>–</td>':`<td><b class="${cl(d.gain)}">${d.gain==null?'Too new':pc(d.gain)}</b> ${d.gain==null?'':d.open?'still open':'in '+wk(d.weeks)}<small>${day(d.date)}</small><small>${d.gap==null?'First on record':wk(d.gap)+' since previous'}</small></td>`;
+const sh=s=>new Date(s+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'2-digit'}),span=d=>d.red?`${sh(d.date)} to ${sh(d.red)}`:`${sh(d.date)}${d.weeks?', '+wk(d.weeks)+' ago':''}`;
+const dot=d=>!d?'<td>–</td>':`<td><b class="${cl(d.gain)}">${d.gain==null?'Too new':pc(d.gain)}</b> ${d.gain==null?'':d.open?'so far':'in '+wk(d.weeks)}<small>${span(d)}</small><small>${d.gap==null?'First on record':wk(d.gap)+' since previous'}</small></td>`;
 function draw(){
  let rows=D.rows.filter(r=>(q?(r.sym+' '+r.name).toLowerCase().includes(q):f=='ALL'||r.sig==f));
  if(sc!=null){const k=cols[sc][1];rows=[...rows].sort((a,b)=>{const x=k(a),y=k(b);return x==null?1:y==null?-1:(x<y?-1:x>y?1:0)*dir})}
  $('hd').innerHTML=cols.map((c,i)=>`<th class="${c[2]?'num':''}" aria-sort="${sc==i?(dir>0?'ascending':'descending'):'none'}"><button data-i="${i}">${c[0]}${sc==i?(dir>0?' ↑':' ↓'):''}</button></th>`).join('');
- $('tb').innerHTML=rows.map(r=>`<tr><td class="nm"><b>${esc(r.sym)}</b><small>${esc(r.name)}</small></td><td class="wrapt"><span class="sig ${r.sig}">${cap(r.sig)}</span><small>${esc(r.why)}</small></td><td class="num">${r.price.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td class="num">${r.wave.toFixed(1)}<small>RSI ${r.rsi}</small></td>${[0,1,2].map(i=>dot(r.dots[i])).join('')}</tr>`).join('')||'<tr><td colspan="7">No tickers match.</td></tr>';
+ $('tb').innerHTML=rows.map(r=>`<tr><td class="nm">${lk(r.sym)}<small>${esc(r.name)}</small></td><td class="wrapt"><span class="sig ${r.sig}">${cap(r.sig)}</span><small>${esc(r.why.replace(/\d{4}-\d\d-\d\d/g,day))}</small></td><td class="num">${r.wave.toFixed(1)}<small>RSI ${r.rsi}</small><small>Price ${r.price.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2})}</small></td><td>${r.done?`<b class="${cl(r.done.gain)}">${pc(r.done.gain)}</b> in ${wk(r.done.weeks)}<small>${span(r.done)}</small>`:'None yet'}</td>${[0,1,2].map(i=>dot(r.dots[i])).join('')}</tr>`).join('')||'<tr><td colspan="7">No tickers match.</td></tr>';
  document.querySelectorAll('#bar button').forEach(b=>b.setAttribute('aria-pressed',!q&&b.dataset.f==f));
 }
 $('sub').textContent=`${D.rows.length} tickers, weekly candles. Made ${D.made}.`;
@@ -146,7 +173,7 @@ function sdraw(){
  if(si!=null){const k=sc2[si][1];rows=[...rows].sort((a,b)=>{const x=k(a),y=k(b);return (x<y?-1:x>y?1:0)*sd})}
  $('shd').innerHTML=sc2.map((c,i)=>`<th class="${c[2]?'num':''}" aria-sort="${si==i?(sd>0?'ascending':'descending'):'none'}"><button data-i="${i}">${c[0]}${si==i?(sd>0?' ↑':' ↓'):''}</button></th>`).join('');
  const g=v=>`<td class="num"><b class="${cl(v)}">${p2(v)}</b><small>a day</small></td>`;
- $('stb').innerHTML=rows.map(r=>`<tr><td class="nm"><b>${esc(r.sym)}</b><small>${esc(r.name)}</small></td><td class="num">${p0(r.dip)}<small>of days</small></td><td class="num">${p0(r.fade)}<small>of days</small></td><td>${r.low}<small>${p0(r.lowp)} of dip days</small></td><td>Buy ${r.buy}<small>Sell ${r.sell}</small></td>${g(r.early)}${g(r.late)}${g(r.net)}<td>${r.net>0?'Gained':r.late>0?'Lost to costs':'Faded'}<small>t-stat ${r.t.toFixed(2)}</small></td></tr>`).join('')||'<tr><td colspan="9">No tickers match.</td></tr>';
+ $('stb').innerHTML=rows.map(r=>`<tr><td class="nm">${lk(r.sym)}<small>${esc(r.name)}</small></td><td class="num">${p0(r.dip)}<small>of days</small></td><td class="num">${p0(r.fade)}<small>of days</small></td><td>${r.low}<small>${p0(r.lowp)} of dip days</small></td><td>Buy ${r.buy}<small>Sell ${r.sell}</small></td>${g(r.early)}${g(r.late)}${g(r.net)}<td>${r.net>0?'Gained':r.late>0?'Lost to costs':'Faded'}<small>t-stat ${r.t.toFixed(2)}</small></td></tr>`).join('')||'<tr><td colspan="9">No tickers match.</td></tr>';
  document.querySelectorAll('#sbar button').forEach(b=>b.setAttribute('aria-pressed',!sq&&b.dataset.f==sf));
 }
 $('sbar').innerHTML=Object.entries(flt).map(([k,v])=>`<button data-f="${k}">${v[0]} ${D.srows.filter(v[1]).length}</button>`).join('')+'<input id="sq" type="search" placeholder="Search all tickers" aria-label="Search timing patterns">';
@@ -159,7 +186,7 @@ const names=Object.fromEntries(D.rows.map(r=>[r.sym,r.name])),slot=t=>Math.round
 const ch=[['Ticker',r=>r.s],['Days tested',r=>r.n,1],['Made a gain',r=>r.w,1],['Gain after costs',r=>r.c,1],['Average a day',r=>r.a,1],['Average after costs',r=>r.a-.001,1]];
 function ckdraw(){const k=ch[ci][1];cr.sort((a,b)=>{const x=k(a),y=k(b);return (x<y?-1:x>y?1:0)*cd});
  $('ckh').innerHTML=ch.map((c,i)=>`<th class="${c[2]?'num':''}" aria-sort="${ci==i?(cd>0?'ascending':'descending'):'none'}"><button data-i="${i}">${c[0]}${ci==i?(cd>0?' ↑':' ↓'):''}</button></th>`).join('');
- $('ckb').innerHTML=cr.map(r=>`<tr><td><b>${esc(r.s)}</b> ${esc(names[r.s]||'')}</td><td class="num">${r.n}</td><td class="num"><b>${p0(r.w)}</b></td><td class="num">${p0(r.c)}</td><td class="num ${cl(r.a)}">${p2(r.a)}</td><td class="num ${cl(r.a-.001)}">${p2(r.a-.001)}</td></tr>`).join('')}
+ $('ckb').innerHTML=cr.map(r=>`<tr><td>${lk(r.s)} ${esc(names[r.s]||'')}</td><td class="num">${r.n}</td><td class="num"><b>${p0(r.w)}</b></td><td class="num">${p0(r.c)}</td><td class="num ${cl(r.a)}">${p2(r.a)}</td><td class="num ${cl(r.a-.001)}">${p2(r.a-.001)}</td></tr>`).join('')}
 async function check(){
  const a=slot($('ta').value),b=slot($('t_b').value),dir=+$('dir').value;$('ckw').hidden=true;$('ckn').textContent='';
  if(!(a>=0&&b<157&&a<b)){$('big').textContent='Pick two times between 09:00 and 22:00, with the second at least 5 minutes later.';return}
@@ -175,7 +202,7 @@ async function check(){
  $('ckw').hidden=false;ckdraw()}
 $('ck').onsubmit=e=>{e.preventDefault();check()};$('dir').onchange=()=>{$('oth').textContent=$('dir').value>0?'buy back':'sell'};
 $('ckh').onclick=e=>{const b=e.target.closest('button');if(b){const i=+b.dataset.i;cd=ci==i?-cd:-1;ci=i;ckdraw();$('ckh').querySelector(`[data-i="${i}"]`).focus()}};
-const tab=n=>{for(const i of [1,2,3,4]){$('p'+i).hidden=i!=n;$('t'+i).setAttribute('aria-selected',i==n)}};
+const tab=n=>{for(const i of [0,1,2,3,4]){$('p'+i).hidden=i!=n;$('t'+i).setAttribute('aria-selected',i==n)}};
 $('t1').onclick=()=>tab(1);$('t2').onclick=()=>{tab(2);if(!T)check()};sdraw();
 let G=[],gsel=null;
 $('gt').innerHTML=D.rows.map(r=>r.sym).sort().map(s=>`<option value="${esc(s)}"${s=='NVDA'?' selected':''}>${esc(s)}${names[s]?' – '+esc(names[s]):''}</option>`).join('');
@@ -222,11 +249,74 @@ async function top10(){
  $('kb').textContent=`${t.s}: buy at ${t.ta}, sell at ${t.tb}, average ${p2(t.v-cost)} a trade`;
  $('kn').textContent=`Best of ${all.length.toLocaleString()} ticker and time combinations, ${cost?'after':'before'} costs, UK times. When the two dots sit far apart, the gain came mostly from one half of the period.`+(L?'':' The last column shows the closest hourly times over almost 3 years. That includes the last 3 months.');
  $('kt').innerHTML=`<thead><tr><th class="num">#</th><th>Ticker</th><th>Buy and sell</th><th>Average gain and each half</th><th class="num">Average</th><th class="num">Days up</th>${L?'':'<th class="num">Over 3 years</th>'}</tr></thead><tbody>`+top.map((x,i)=>{const [d0,d1]=coin(x.s)?[0,1440]:[870,1260],p=m=>(m-d0)/(d1-d0)*100,q=L?null:near(x);
-  return `<tr><td class="num">${i+1}</td><td class="nm"><a href="#" data-s="${esc(x.s)}" title="Open the grid for ${esc(x.s)}">${esc(x.s)}</a><small>${esc(names[x.s]||'')}</small></td><td>${x.ta} to ${x.tb}<div class="day" aria-hidden="true"><i style="left:${p(mins(x.ta))}%;width:${p(mins(x.tb))-p(mins(x.ta))}%"></i></div></td><td><div class="plot">${z}${bar(x.v-cost)}<span class="kd h1" style="left:${X(x.h1-cost)}%"></span><span class="kd h2" style="left:${X(x.h2-cost)}%"></span></div><small>First ${p2(x.h1-cost)}, second ${p2(x.h2-cost)}</small></td><td class="num"><b class="${cl(x.v-cost)}">${p2(x.v-cost)}</b></td><td class="num">${p0(x.w)}<small>of ${x.n}</small></td>${L?'':`<td class="num">${q?`<span class="${cl(q.v-cost)}">${p2(q.v-cost)}</span><small>${q.t}</small>`:'–'}</td>`}</tr>`}).join('')+'</tbody>';
+  return `<tr><td class="num">${i+1}</td><td class="nm">${lk(x.s)}<small>${esc(names[x.s]||'')}</small></td><td>${x.ta} to ${x.tb}<div class="day" aria-hidden="true"><i style="left:${p(mins(x.ta))}%;width:${p(mins(x.tb))-p(mins(x.ta))}%"></i></div></td><td><div class="plot">${z}${bar(x.v-cost)}<span class="kd h1" style="left:${X(x.h1-cost)}%"></span><span class="kd h2" style="left:${X(x.h2-cost)}%"></span></div><small>First ${p2(x.h1-cost)}, second ${p2(x.h2-cost)}</small></td><td class="num"><b class="${cl(x.v-cost)}">${p2(x.v-cost)}</b></td><td class="num">${p0(x.w)}<small>of ${x.n}</small></td>${L?'':`<td class="num">${q?`<span class="${cl(q.v-cost)}">${p2(q.v-cost)}</span><small>${q.t}</small>`:'–'}</td>`}</tr>`}).join('')+'</tbody>';
  const pick=[...all].sort((p,q)=>q.h1-p.h1).slice(0,10),m=k=>pick.reduce((s,x)=>s+x[k],0)/10-cost,A=m('h1'),B=m('h2'),l2=Math.min(0,A,B),r2=Math.max(0,A,B),Y=v=>(v-l2)/(r2-l2)*100;
  $('kw').textContent=`This test pretends we only had the first half of the period, takes the ten best combinations at that point, and follows them through the second half. ${B<=0?'They went on to lose money on average.':B<A/2?'Most of the gain disappeared.':'Much of the gain carried on.'}`;
  $('kp').innerHTML=[['First half, when picked',A],['Second half, what came next',B]].map(([n,v])=>`<span>${n}</span><div class="plot"><span class="z" style="left:${Y(0)}%"></span><span class="b ${v<0?'n':''}" style="left:${Y(Math.min(0,v))}%;width:${Math.abs(Y(v)-Y(0))}%"></span></div><b class="${cl(v)}">${p2(v)}</b>`).join('');
 }
 $('kf').onchange=top10;$('kf').onsubmit=e=>e.preventDefault();$('t4').onclick=()=>{tab(4);if(!$('kt').innerHTML)top10()};
-$('kt').onclick=e=>{const a=e.target.closest('a[data-s]');if(a){e.preventDefault();$('gt').value=a.dataset.s;$('gh').value=$('kh').value=='L'?'L':'15';$('gc').checked=$('kc').checked;tab(3);grid();scrollTo(0,0)}};
+const R=Object.fromEntries(D.rows.map(r=>[r.sym,r]));
+// New York Stock Exchange closures and 1pm (New York) closes; extend each year
+const SHUT=['2026-12-25','2027-01-01','2027-01-18','2027-02-15','2027-03-26','2027-05-31','2027-06-18','2027-07-05','2027-09-06','2027-11-25','2027-12-24'],EARLY=['2026-12-24','2027-11-26'];
+const iso=d=>d.toISOString().slice(0,10),plus=(s,n)=>{const d=new Date(s+'T12:00Z');d.setUTCDate(d.getUTCDate()+n);return iso(d)},dow=s=>new Date(s+'T12:00Z').getUTCDay(),open=s=>dow(s)%6!=0&&!SHUT.includes(s);
+const ukAt=(s,h,m)=>{let t=new Date(`${s}T${String(h+5).padStart(2,'0')}:${String(m).padStart(2,'0')}:00Z`);const ny=+t.toLocaleString('en-GB',{timeZone:'America/New_York',hour:'2-digit',hour12:false});t=new Date(+t+(h-ny)*36e5);return t.toLocaleTimeString('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit'})};
+const closes=s=>ukAt(s,EARLY.includes(s)?13:16,0),weekEnd=s=>{let d=plus(s,(5-dow(s)+7)%7);while(!open(d)&&d>s)d=plus(d,-1);return d};
+const nice=s=>new Date(s+'T12:00Z').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
+const list=a=>a.map(lk).join(', '),plural=(n,w)=>n+' '+w+(n==1?'':'s');
+const item=(r,x)=>`<div class="it"><span>${lk(r.sym)}<small>${esc(r.name)}</small></span><span>${x}</span></div>`,few=(a,f,none)=>a.length?a.slice(0,6).map(f).join('')+(a.length>6?`<p class="hint" style="margin:8px 0 0">and ${a.length-6} more: ${list(a.slice(6).map(r=>r.sym))}</p>`:''):`<p class="hint">${none}</p>`;
+const uk=s=>s.replace(/\d{4}-\d\d-\d\d/g,day),own=()=>{try{return JSON.parse(localStorage.getItem('own')||'[]')}catch{return[]}};
+function today(now=new Date()){
+ const t=now.toLocaleDateString('en-CA',{timeZone:'Europe/London'}),mine=own(),by=s=>D.rows.filter(r=>r.sig==s),nb=by('BUY').filter(r=>r.new),ns=by('SELL').filter(r=>r.new),fm=D.rows.filter(r=>r.form),C=D.chg,mv=C.moved,we=weekEnd(t),live=dow(t)%6!=0&&open(we),spy=R.SPY;
+ $('hd0').textContent=nice(t)+(open(t)?`. US market open ${ukAt(t,9,30)} to ${closes(t)} UK time${EARLY.includes(t)?' (early close)':''}.`:'. US market closed today.');
+ const os=mine.filter(s=>R[s]&&R[s].sig=='SELL'),gap=Math.round((new Date(t)-new Date(C.day))/864e5);
+ $('hl').textContent=os.length?`${plural(os.length,'ticker')} you own ${os.length==1?'has':'have'} a sell signal`:C.since==null?`${plural(nb.length,'new buy signal')} and ${plural(ns.length,'new sell signal')} to look at`:mv.length?`${plural(mv.length,'signal')} changed since the last update`:'Nothing new today, so no need to do anything';
+ const low=D.rows.filter(r=>r.wave<=-40).length;
+ $('mk').textContent=`${Math.round(100*low/D.rows.length)}% of tickers are below the white line (oversold).`+(spy?` The S&P 500 fund (SPY) is on ${cap(spy.sig).toLowerCase()}: ${uk(spy.why[0].toLowerCase()+spy.why.slice(1))}.`:'')+` Prices up to ${day(C.day)}.`;
+ $('old').hidden=gap<=5;$('old').textContent=`This page has not refreshed for ${gap} days. Do not rely on it until it does.`;
+ const g=D.ev.find(e=>e.label=='Green dot, next 13 weeks'),q=D.ssum&&D.ssum.ev[0],td=[];
+ td.push(['Check',mine.length?(os.length?`Red dot on ${list(os)}`:'Nothing you own has a sell signal'):'Add what you own below',mine.length?(os.length?'The rules say sell. Look at why you hold it before deciding.':'No action needed on your holdings.'):`There are ${plural(by('SELL').length,'sell signal')} right now, but they only matter if you own the ticker.`]);
+ td.push(nb.length?['Research',`Newest green dots: ${list(nb.slice(0,5).map(r=>r.sym))}${nb.length>5?` and ${nb.length-5} more`:''}`,'These are the most oversold first. '+(g&&D.base?`Treat them as names to read about, not orders: after 13 weeks, ${(g.win*100).toFixed(1)}% of past green dots were up, against ${(D.base*100).toFixed(1)}% for any random week.`:'')]:['Research','No new green dots','Nothing new to read up on.']);
+ if(fm.length&&live)td.push(['Wait',`${plural(fm.length,'green dot')} forming: ${list(fm.slice(0,5).map(r=>r.sym))}${fm.length>5?` and ${fm.length-5} more`:''}`,`They only count if they are still there when the week ends, ${nice(we)} at ${closes(we)}. Look again after that.`]);
+ if(q)td.push(q.net>0&&q.t>=2?['Research','Same-day trades look better than usual',`Each ticker's best times averaged ${p2(q.net)} after costs in the later half. See the Time of day tab.`]:['Skip','Same-day buying and selling',`Each ticker's best times averaged ${p2(q.net)} a trade after costs when tested on later days.`]);
+ $('todo').innerHTML=td.map(([a,b,c])=>`<li><span class="tag ${a}">${a}</span><div><b>${b}</b><p>${c}</p></div></li>`).join('');
+ const rs=r=>`<span class="sig ${r.sig}">${cap(r.sig)}</span>`;
+ $('ol').innerHTML=mine.map(s=>R[s]?item(R[s],rs(R[s])+`<small>${esc(uk(R[s].why))}</small>`):`<div class="it"><span>${esc(s)}</span><span class="hint" style="margin:0">Not in the scan</span></div>`).join('');
+ $('cg').innerHTML=C.since==null?'<p class="hint">Tracking starts now. Changes will show from the next trading day.</p>':few(mv.map(m=>({sym:m[0],name:names[m[0]]||'',a:m[1],b:m[2]})),r=>item(r,`${cap(r.a)} to <span class="sig ${r.b}">${cap(r.b)}</span>`),`No buy or sell signals have changed since ${day(C.since)}.`);
+ const last=r=>{const d=r.dots.slice(r.sig=='BUY'?1:0).find(d=>d.gain!=null);return d?`<b class="${cl(d.gain)}">${pc(d.gain)}</b><small>${d.red?'in '+wk(d.weeks):'so far, '+wk(d.weeks)}</small>`:'<small>No earlier dot</small>'};
+ $('nb').innerHTML=few(nb,r=>item(r,last(r)),'None in the last finished week.');
+ $('ns').innerHTML=few(ns,r=>item(r,`<small>Wave</small> ${r.wave.toFixed(0)}`),'None in the last finished week.');
+ $('fh').textContent=live?`Green dots forming, not confirmed until ${nice(we)}`:'Green dots still forming';
+ $('nf').innerHTML=few(fm,r=>item(r,`<small>Wave</small> ${r.wave.toFixed(0)}`),'None forming.');
+}
+$('of').onsubmit=e=>{e.preventDefault();const v=[...new Set($('oi').value.toUpperCase().split(/[\s,;]+/).filter(Boolean))];try{localStorage.setItem('own',JSON.stringify(v))}catch{}$('oi').value=v.join(', ');today()};
+$('oi').value=own().join(', ');$('t0').onclick=()=>tab(0);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)chart(b.dataset.go)});
+let CS=null,CY=3;
+const loadC=()=>new Promise((ok,no)=>{if(window.CHARTS)return ok();const s=document.createElement('script');s.src='report_charts.js';s.onload=()=>ok();s.onerror=no;document.head.append(s)});
+const wd=w=>iso(new Date((w*7+4)*864e5)),pr=v=>'$'+v.toLocaleString('en-GB',v<1?{maximumSignificantDigits:4}:{minimumFractionDigits:2,maximumFractionDigits:2});
+async function chart(s){CS=s;const r=R[s];$('ct').textContent=s+(names[s]?' – '+names[s]:'');$('cs').innerHTML=r?`<span class="sig ${r.sig}">${cap(r.sig)}</span> ${esc(uk(r.why))}. Price ${pr(r.price)}.`:'';$('cx').innerHTML='';$('cl').innerHTML='';if(!$('cd').open)$('cd').showModal();
+ try{await loadC()}catch{$('cs').textContent='Could not load charts. Keep report_charts.js in the same folder as this report.';return}drawC()}
+function drawC(){const C=CHARTS[CS];if(!C||!$('cd').open)return;
+ document.querySelectorAll('#cy button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.y==CY));
+ const N=C.w.length,a=Math.max(0,N-CY*52),n=N-a,W=Math.max(320,$('cx').clientWidth),L=8,Rt=62,T=26,H1=W<600?260:330,G=30,H2=130,H=T+H1+G+H2+24,sw=(W-L-Rt)/n,X=i=>L+(i-a+.5)*sw;
+ let lo=Math.min(...C.l.slice(a)),hi=Math.max(...C.h.slice(a));const lg=hi/lo>4,f=lg?Math.log:x=>x,u=f(lo),v=f(hi),pd=(v-u)*.09,Y=p=>T+H1*(v+pd-f(p))/(v-u+2*pd),Z=w=>T+H1+G+H2*(115-w)/230;
+ const step=(()=>{const x=(hi-lo)/5,p=10**Math.floor(Math.log10(x));return [1,2,5,10].map(k=>k*p).find(k=>k>=x)})(),tk=[];if(lg)for(let p=10**Math.floor(Math.log10(lo));p<=hi;p*=10)for(const k of [1,2,5])k*p>=lo&&k*p<=hi&&tk.push(k*p);else for(let p=Math.ceil(lo/step)*step;p<=hi;p+=step)tk.push(p);
+ let o='';for(const p of tk)o+=`<line x1="${L}" x2="${W-Rt}" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--border)"/><text x="${W-Rt+6}" y="${Y(p)+4}">${p>=1?p.toLocaleString('en-GB',{maximumFractionDigits:2}):+p.toPrecision(3)}</text>`;
+ let last=-99;for(let i=a;i<N;i++){const d=wd(C.w[i]),m=+d.slice(5,7),q=CY==1?1:CY==3?6:12;if(i&&wd(C.w[i-1]).slice(5,7)!=d.slice(5,7)&&(m-1)%q==0&&X(i)-last>46&&X(i)>22&&X(i)<W-Rt-20){last=X(i);o+=`<line x1="${last}" x2="${last}" y1="${T}" y2="${H-24}" stroke="var(--border)"/><text x="${last}" y="${H-7}" text-anchor="middle">${new Date(d).toLocaleDateString('en-GB',{month:'short',year:'2-digit'})}</text>`}}
+ const bw=Math.max(1,sw*.65);for(let i=a;i<N;i++){const up=C.c[i]>=C.o[i],y1=Y(Math.max(C.o[i],C.c[i])),y2=Y(Math.min(C.o[i],C.c[i]));o+=`<g fill="var(${up?'--up':'--down'})"${i>=C.n?' opacity=".45"':''}><rect x="${X(i)-.5}" y="${Y(C.h[i])}" width="1" height="${Y(C.l[i])-Y(C.h[i])}"/><rect x="${X(i)-bw/2}" y="${y1}" width="${bw}" height="${Math.max(1,y2-y1)}"/></g>`}
+ const s0=Math.max(a,C.start),pts=k=>{const p=[];for(let i=s0;i<N;i++)if(C[k][i]!=null)p.push(X(i).toFixed(1)+','+Z(Math.max(-115,Math.min(115,C[k][i]))).toFixed(1));return p.join(' ')},pb=pts('b');
+ if(pb)o+=`<polygon points="${pb.split(' ')[0].split(',')[0]},${Z(0)} ${pb} ${X(N-1)},${Z(0)}" fill="var(--c0)" opacity=".45"/><polyline points="${pts('a')}" fill="none" stroke="var(--c0)" stroke-width="1.5"/>`;
+ for(const [w,t] of [[60,'60'],[0,'0'],[-40,'−40']])o+=`<line x1="${L}" x2="${W-Rt}" y1="${Z(w)}" y2="${Z(w)}" stroke="var(--text2)" ${w?'':'stroke-dasharray="2 3"'}/><text x="${W-Rt+6}" y="${Z(w)+4}">${t}</text>`;
+ o+=`<text x="${L}" y="${T+H1+G-8}">Wave</text>`;
+ const mk=[...C.g.map(i=>[i,1]),...C.r.map(i=>[i,0])].filter(m=>m[0]>=a).sort((p,q)=>q[1]-p[1]||q[0]-p[0]),box=[];
+ for(const [i,g] of mk){const x=X(i),y=g?Y(C.l[i])+10:Y(C.h[i])-10,c=g?'var(--dg)':'var(--dr)';o+=`<circle cx="${x}" cy="${y}" r="5" fill="${c}" stroke="var(--card)" stroke-width="1.5"/><circle cx="${x}" cy="${Z(g?-104:104)}" r="4" fill="${c}"/>`;
+  const t=pr(C.c[i]),w=t.length*7+4,lx=Math.max(L+w/2,Math.min(W-Rt-w/2,x)),ly=g?y+19:y-9,b=[lx-w/2,ly-12,lx+w/2,ly+3];if(!box.some(k=>b[0]<k[2]&&b[2]>k[0]&&b[1]<k[3]&&b[3]>k[1])){box.push(b);o+=`<text class="pl" x="${lx}" y="${ly}" text-anchor="middle">${t}</text>`}}
+ $('cx').innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Weekly price chart for ${esc(CS)} with green and red dots">${o}<line id="cv" y1="${T}" y2="${H-24}" stroke="var(--text2)" stroke-dasharray="3 3" visibility="hidden"/></svg><div id="ctip" hidden></div>`;
+ $('cx').onpointermove=e=>{const b=$('cx').getBoundingClientRect(),i=Math.max(a,Math.min(N-1,a+Math.floor((e.clientX-b.left-L)/sw))),x=X(i),t=$('ctip');$('cv').setAttribute('x1',x);$('cv').setAttribute('x2',x);$('cv').setAttribute('visibility','visible');t.hidden=false;
+  t.innerHTML=`<b>Week of ${day(wd(C.w[i]))}</b>${i>=C.n?' (not finished)':''}<br>Close ${pr(C.c[i])}<br>High ${pr(C.h[i])}, low ${pr(C.l[i])}${i>=s0&&C.b[i]!=null?`<br>Wave ${C.b[i]}`:''}${C.g.includes(i)?'<br><b class="up">Green dot</b>':C.r.includes(i)?'<br><b class="down">Red dot</b>':''}`;t.style.left=(x+14+t.offsetWidth>W?x-14-t.offsetWidth:x+14)+'px'};
+ $('cx').onpointerleave=()=>{$('ctip').hidden=true;$('cv').setAttribute('visibility','hidden')};
+ const g=C.g.filter(i=>i>=a).reverse();$('cl').innerHTML=g.length?`<table><thead><tr><th>Green dot</th><th class="num">Price then</th><th>Red dot</th><th class="num">Price then</th><th class="num">Gain</th><th class="num">Time</th></tr></thead><tbody>${g.map(i=>{const x=C.r.find(j=>j>i&&j+1<N),en=C.o[i+1],q=en==null?null:(x==null?C.c[N-1]:C.o[x+1])/en-1;return `<tr><td>${day(wd(C.w[i]))}</td><td class="num">${pr(C.c[i])}</td><td>${x==null?'Not yet':day(wd(C.w[x]))}</td><td class="num">${x==null?pr(C.c[N-1])+' now':pr(C.c[x])}</td><td class="num"><b class="${cl(q)}">${pc(q)}</b></td><td class="num">${q==null?'–':wk((x==null?N-1:x+1)-i-1)}</td></tr>`}).join('')}</tbody></table>`:'<p class="hint">No green dots in this period.</p>'}
+$('cy').onclick=e=>{const b=e.target.closest('button');if(b){CY=+b.dataset.y;drawC()}};$('cc').onclick=()=>$('cd').close();$('cd').onclick=e=>{if(e.target==$('cd'))$('cd').close()};
+$('cg2').onclick=()=>{$('cd').close();$('gt').value=CS;tab(3);grid();scrollTo(0,0)};addEventListener('resize',drawC);
+today();
 </script></body></html>

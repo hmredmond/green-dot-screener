@@ -31,16 +31,17 @@ def red_dots(w1, w2):
     return [i for i in range(WARM, len(w1)) if w1[i-1] > w2[i-1] and w1[i] <= w2[i] and w2[i] >= SELL]
 
 def analyse(sym, name):
-    b = load(sym); n = len(drop_open_bar(b, "1wk"))   # signals use closed weeks only
+    b = load(sym); n = len(drop_open_bar(b, "1wk", sym.endswith("-USD")))   # signals use closed weeks only
     if n < WARM + 5: raise ValueError("not enough history")
     w1, w2 = wavetrend(b); price = b[-1][4]
     g = [i for i in dots(w1, w2, BUY, WARM) if i < n]; r = [i for i in red_dots(w1, w2) if i < n]
     trades = []
     for k, i in enumerate(g):
-        t = dict(date=str(b[i][0]), gap=None if k == 0 else i - g[k-1], gain=None, g13=None, open=True, weeks=None, i=i)
+        t = dict(date=str(b[i][0]), gap=None if k == 0 else i - g[k-1], gain=None, g13=None, open=True, weeks=None, red=None, i=i)
         if i + 1 < len(b):
             e = b[i+1][1]; x = next((j for j in r if j > i and j + 1 < len(b)), None)
             t["open"] = x is None
+            t["red"] = None if x is None else str(b[x][0])   # week of the red dot
             t["gain"] = (price if x is None else b[x+1][1]) / e - 1
             t["weeks"] = (len(b) - 1 if x is None else x + 1) - (i + 1)
             if i + 13 < n: t["g13"] = b[i+13][4] / e - 1
@@ -49,13 +50,17 @@ def analyse(sym, name):
     forming = len(b) > n and w1[n-1] < w2[n-1] and w1[-1] >= w2[-1] and w2[-1] <= BUY
     if n - 1 - lg < FRESH and lg > lr: sig, why = "BUY", f"Green dot, week of {b[lg][0]}"
     elif n - 1 - lr < FRESH and lr > lg: sig, why = "SELL", f"Red dot, week of {b[lr][0]}"
-    elif forming: sig, why = "WATCH", "Green dot forming; can vanish before Friday's close"
+    elif forming: sig, why = "WATCH", "Green dot forming; can vanish before the week ends"
     elif w2[-1] <= BUY: sig, why = "WATCH", "Deeply oversold, no fresh dot"
     elif w2[-1] <= LINE: sig, why = "WATCH", "Below the white line, no fresh dot"
     else: sig, why = "IGNORE", "No current signal"
-    row = dict(sym=sym, name=name, sig=sig, why=why, price=price, wave=round(w2[-1], 1),
-               rsi=round(rsi([x[4] for x in b])[-1], 1), dots=trades[-3:][::-1], n=len(g),
+    row = dict(sym=sym, name=name, sig=sig, why=why, form=forming, new=sig in ("BUY", "SELL") and max(lg, lr) == n - 1, price=price, wave=round(w2[-1], 1),
+               rsi=round(rsi([x[4] for x in b])[-1], 1), dots=trades[-3:][::-1], done=next((t for t in reversed(trades) if t["red"]), None), n=len(g),
                since=n - 1 - lg if g else None, last=str(b[n-1][0]))
+    k = max(0, len(b) - 262); f = lambda j: [float(f"{x[j]:.5g}") for x in b[k:]]      # last 5 years, for the charts
+    row["_c"] = dict(w=[(x[0] - dt.date(1970, 1, 5)).days // 7 for x in b[k:]], o=f(1), h=f(2), l=f(3), c=f(4),
+                     a=[round(x) for x in w1[k:]], b=[None if x is None else round(x, 1) for x in w2[k:]],
+                     g=[i - k for i in g if i >= k], r=[i - k for i in r if i >= k], n=n - k, start=max(0, WARM - k))
     return row, b, n, g, r, trades
 
 def cluster_t(pairs):
@@ -90,6 +95,17 @@ def evidence(res):
     add("Buy green dot, sell at red dot (log return, open trades included)", T)
     return out, (sum(x > 0 for x in base) / len(base) if base else None)
 
+def changes(rows, day):
+    """Compare signals with the last update from an earlier trading day; save today's for next time."""
+    f = HERE / "state.json"; old = [json.loads(f.read_text())] if f.exists() else []
+    s = max((x for x in old if x["day"] <= day), key=lambda x: (x["day"], bool(x.get("prev"))), default=None)
+    prev = None if s is None else s.get("prev") if s["day"] == day else dict(day=s["day"], sig=s["sig"])
+    now = {r["sym"]: r["sig"] for r in rows}
+    (HERE / "state.json").write_text(json.dumps(dict(day=day, sig=now, prev=prev)))
+    if not prev: return dict(day=day, since=None, moved=[])
+    return dict(day=day, since=prev["day"], moved=[[k, prev["sig"][k], v] for k, v in now.items()
+                if k in prev["sig"] and prev["sig"][k] != v and {"BUY", "SELL"} & {v, prev["sig"][k]}])
+
 def main():
     names = {r["symbol"]: r["name"] for r in csv.DictReader(open(HERE / "tickers.csv"))}
     syms = [s.upper() for s in sys.argv[1:]] or list(names)
@@ -100,6 +116,7 @@ def main():
     res = [x for x in got if len(x) > 2]; bad = [x for x in got if len(x) == 2]
     rows = [x[0] for x in res]; rank = dict(BUY=0, SELL=1, WATCH=2, IGNORE=3)
     rows.sort(key=lambda r: (rank[r["sig"]], r["wave"] if r["sig"] != "SELL" else -r["wave"]))
+    (HERE / "report_charts.js").write_text("window.CHARTS=" + json.dumps({r["sym"]: r.pop("_c") for r in rows}, separators=(",", ":")) + ";")
     ev, base = evidence(res)
     with ProcessPoolExecutor(min(6, os.cpu_count() or 2)) as ex:
         jobs = list(ex.map(job, [(r["sym"], r["name"]) for r in rows], chunksize=8))
@@ -113,14 +130,15 @@ def main():
     for j in jobs:
         if j[2]: print("no intraday data:", j[2])
     srows = sorted((x[0] for x in tim), key=lambda r: -r["t"]); ssum = summary(tim, fine) if tim else None
-    data = dict(srows=srows, ssum=ssum, rows=rows, ev=ev, base=base, skipped=bad, made=dt.datetime.now().strftime("%d %b %Y, %H:%M"))
+    data = dict(chg=changes(rows, days[-1]), srows=srows, ssum=ssum, rows=rows, ev=ev, base=base, skipped=bad, made=dt.datetime.now().strftime("%d %b %Y, %H:%M"))
     page = (HERE / "report_template.html").read_text()
     (HERE / "report.html").write_text(page.replace("/*DATA*/null", json.dumps(data).replace("<", "\\u003c")))
     with open(HERE / "report.csv", "w", newline="") as f:
-        w = csv.writer(f); w.writerow(["ticker", "name", "signal", "reason", "price", "wave", "rsi", "weeks_since_last_dot"] +
+        w = csv.writer(f); w.writerow(["ticker", "name", "signal", "reason", "price", "wave", "rsi", "weeks_since_last_dot", "last_done_green", "last_done_red", "last_done_gain", "last_done_weeks"] +
             [f"dot{k}_{c}" for k in (1, 2, 3) for c in ("week", "gain", "status", "weeks_held", "gain_13w", "weeks_since_previous_dot")])
         for r in rows:
             l = [r["sym"], r["name"], r["sig"], r["why"], round(r["price"], 4), r["wave"], r["rsi"], r["since"]]
+            z = r["done"]; l += [z["date"], z["red"], round(z["gain"], 4), z["weeks"]] if z else [""] * 4
             for t in r["dots"]:
                 p = lambda v: "" if v is None else round(v, 4)
                 l += [t["date"], p(t["gain"]), "open" if t["open"] else "sold at red dot", t["weeks"], p(t["g13"]), t["gap"]]
