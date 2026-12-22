@@ -61,6 +61,7 @@ dialog{width:min(1100px,calc(100vw - 24px));max-height:calc(100vh - 32px);overfl
 #cx{position:relative;touch-action:pan-y}#cx svg{display:block}#cx text{fill:var(--text2);font-size:12px}#cx text.pl{fill:var(--text);font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:3px}
 #ctip{position:absolute;top:30px;pointer-events:none;background:var(--card);border:1px solid var(--border);border-radius:6px;box-shadow:var(--shadow);padding:6px 10px;font-size:12px;white-space:nowrap}
 .brand{display:flex;align-items:center;gap:18px}.logo{width:64px;height:64px;flex:none;border-radius:15px;box-shadow:0 0 0 1px rgba(255,255,255,.18)}header p b{font-weight:600;color:#fff}@media(max-width:560px){.logo{width:48px;height:48px}.brand{padding-right:84px}}
+.px{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style></head><body>
 <button id="theme">Dark</button>
 <header><div class="wrap brand"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#2a4fd0"/><path d="M9 19L21 44L34 29L42 36L55 14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="45" r="9" fill="#4ade80" stroke="#2a4fd0" stroke-width="3"/></svg><div><h1>Green-dot screener</h1><p id="sub"></p></div></div></header>
@@ -129,6 +130,7 @@ dialog{width:min(1100px,calc(100vw - 24px));max-height:calc(100vh - 32px);overfl
 <script>
 const lk=s=>`<button class="lk" data-go="${esc(s)}" title="Open chart">${esc(s)}</button>`;
 const D=/*DATA*/null,$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pr=v=>'$'+v.toLocaleString('en-GB',v<1?{maximumSignificantDigits:4}:{minimumFractionDigits:2,maximumFractionDigits:2}),PX=Object.fromEntries(D.rows.map(r=>[r.sym,r.price])),px=s=>PX[s]==null?'':`<span class="px">${pr(PX[s])}</span>`;
 const pc=v=>v==null?'–':(v>=0?'+':'−')+Math.abs(v*100).toFixed(1)+'%',cl=v=>v==null?'':v>=0?'up':'down';
 const day=s=>new Date(s+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 const wk=n=>n+(n==1?' week':' weeks'),rank={BUY:0,SELL:1,WATCH:2,IGNORE:3},cap=s=>s[0]+s.slice(1).toLowerCase();
@@ -140,10 +142,10 @@ function draw(){
  let rows=D.rows.filter(r=>(q?(r.sym+' '+r.name).toLowerCase().includes(q):f=='ALL'||r.sig==f));
  if(sc!=null){const k=cols[sc][1];rows=[...rows].sort((a,b)=>{const x=k(a),y=k(b);return x==null?1:y==null?-1:(x<y?-1:x>y?1:0)*dir})}
  $('hd').innerHTML=cols.map((c,i)=>`<th class="${c[2]?'num':''}" aria-sort="${sc==i?(dir>0?'ascending':'descending'):'none'}"><button data-i="${i}">${c[0]}${sc==i?(dir>0?' ↑':' ↓'):''}</button></th>`).join('');
- $('tb').innerHTML=rows.map(r=>`<tr><td class="nm">${lk(r.sym)}<small>${esc(r.name)}</small></td><td class="wrapt"><span class="sig ${r.sig}">${cap(r.sig)}</span><small>${esc(r.why.replace(/\d{4}-\d\d-\d\d/g,day))}</small></td><td class="num">${r.wave.toFixed(1)}<small>RSI ${r.rsi}</small><small>Price ${r.price.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2})}</small></td><td>${r.done?`<b class="${cl(r.done.gain)}">${pc(r.done.gain)}</b> in ${wk(r.done.weeks)}<small>${span(r.done)}</small>`:'None yet'}</td>${[0,1,2].map(i=>dot(r.dots[i])).join('')}</tr>`).join('')||'<tr><td colspan="7">No tickers match.</td></tr>';
+ $('tb').innerHTML=rows.map(r=>`<tr><td class="nm">${lk(r.sym)} ${px(r.sym)}<small>${esc(r.name)}</small></td><td class="wrapt"><span class="sig ${r.sig}">${cap(r.sig)}</span><small>${esc(r.why.replace(/\d{4}-\d\d-\d\d/g,day))}</small></td><td class="num">${r.wave.toFixed(1)}<small>RSI ${r.rsi}</small></td><td>${r.done?`<b class="${cl(r.done.gain)}">${pc(r.done.gain)}</b> in ${wk(r.done.weeks)}<small>${span(r.done)}</small>`:'None yet'}</td>${[0,1,2].map(i=>dot(r.dots[i])).join('')}</tr>`).join('')||'<tr><td colspan="7">No tickers match.</td></tr>';
  document.querySelectorAll('#bar button').forEach(b=>b.setAttribute('aria-pressed',!q&&b.dataset.f==f));
 }
-const stamp=()=>{const t=new Date(D.at),m=Math.max(0,Math.round((Date.now()-t)/6e4)),h=Math.round(m/60),a=m<1?'just now':m<60?m+(m==1?' minute':' minutes')+' ago':h<48?h+(h==1?' hour':' hours')+' ago':Math.round(h/24)+' days ago';$('sub').innerHTML=`<b>Data last updated ${t.toLocaleString('en-GB',{timeZone:'Europe/London',weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</b> UK time (${a}). ${D.rows.length} tickers.`};stamp();setInterval(stamp,6e4);
+const stamp=()=>{const t=new Date(D.at),m=Math.max(0,Math.round((Date.now()-t)/6e4)),h=Math.round(m/60),a=m<1?'just now':m<60?m+(m==1?' minute':' minutes')+' ago':h<48?h+(h==1?' hour':' hours')+' ago':Math.round(h/24)+' days ago';$('sub').innerHTML=`<b>Data last updated ${t.toLocaleString('en-GB',{timeZone:'Europe/London',weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</b> UK time (${a}). ${D.rows.length} tickers. Prices are in US dollars, as of this update.`};stamp();setInterval(stamp,6e4);
 $('bar').innerHTML=['BUY','SELL','WATCH','IGNORE','ALL'].map(s=>`<button data-f="${s}">${cap(s)} ${s=='ALL'?D.rows.length:D.rows.filter(r=>r.sig==s).length}</button>`).join('')+'<input id="q" type="search" placeholder="Search all tickers" aria-label="Search all tickers">';
 $('bar').onclick=e=>{const b=e.target.closest('button');if(b){f=b.dataset.f;q='';$('q').value='';draw()}};
 $('q').oninput=e=>{q=e.target.value.trim().toLowerCase();draw()};
@@ -175,7 +177,7 @@ function sdraw(){
  if(si!=null){const k=sc2[si][1];rows=[...rows].sort((a,b)=>{const x=k(a),y=k(b);return (x<y?-1:x>y?1:0)*sd})}
  $('shd').innerHTML=sc2.map((c,i)=>`<th class="${c[2]?'num':''}" aria-sort="${si==i?(sd>0?'ascending':'descending'):'none'}"><button data-i="${i}">${c[0]}${si==i?(sd>0?' ↑':' ↓'):''}</button></th>`).join('');
  const g=v=>`<td class="num"><b class="${cl(v)}">${p2(v)}</b><small>a day</small></td>`;
- $('stb').innerHTML=rows.map(r=>`<tr><td class="nm">${lk(r.sym)}<small>${esc(r.name)}</small></td><td class="num">${p0(r.dip)}<small>of days</small></td><td class="num">${p0(r.fade)}<small>of days</small></td><td>${r.low}<small>${p0(r.lowp)} of dip days</small></td><td>Buy ${r.buy}<small>Sell ${r.sell}</small></td>${g(r.early)}${g(r.late)}${g(r.net)}<td>${r.net>0?'Gained':r.late>0?'Lost to costs':'Faded'}<small>t-stat ${r.t.toFixed(2)}</small></td></tr>`).join('')||'<tr><td colspan="9">No tickers match.</td></tr>';
+ $('stb').innerHTML=rows.map(r=>`<tr><td class="nm">${lk(r.sym)} ${px(r.sym)}<small>${esc(r.name)}</small></td><td class="num">${p0(r.dip)}<small>of days</small></td><td class="num">${p0(r.fade)}<small>of days</small></td><td>${r.low}<small>${p0(r.lowp)} of dip days</small></td><td>Buy ${r.buy}<small>Sell ${r.sell}</small></td>${g(r.early)}${g(r.late)}${g(r.net)}<td>${r.net>0?'Gained':r.late>0?'Lost to costs':'Faded'}<small>t-stat ${r.t.toFixed(2)}</small></td></tr>`).join('')||'<tr><td colspan="9">No tickers match.</td></tr>';
  document.querySelectorAll('#sbar button').forEach(b=>b.setAttribute('aria-pressed',!sq&&b.dataset.f==sf));
 }
 $('sbar').innerHTML=Object.entries(flt).map(([k,v])=>`<button data-f="${k}">${v[0]} ${D.srows.filter(v[1]).length}</button>`).join('')+'<input id="sq" type="search" placeholder="Search all tickers" aria-label="Search timing patterns">';
@@ -188,7 +190,7 @@ const names=Object.fromEntries(D.rows.map(r=>[r.sym,r.name])),slot=t=>Math.round
 const ch=[['Ticker',r=>r.s],['Days tested',r=>r.n,1],['Made a gain',r=>r.w,1],['Gain after costs',r=>r.c,1],['Average a day',r=>r.a,1],['Average after costs',r=>r.a-.001,1]];
 function ckdraw(){const k=ch[ci][1];cr.sort((a,b)=>{const x=k(a),y=k(b);return (x<y?-1:x>y?1:0)*cd});
  $('ckh').innerHTML=ch.map((c,i)=>`<th class="${c[2]?'num':''}" aria-sort="${ci==i?(cd>0?'ascending':'descending'):'none'}"><button data-i="${i}">${c[0]}${ci==i?(cd>0?' ↑':' ↓'):''}</button></th>`).join('');
- $('ckb').innerHTML=cr.map(r=>`<tr><td>${lk(r.s)} ${esc(names[r.s]||'')}</td><td class="num">${r.n}</td><td class="num"><b>${p0(r.w)}</b></td><td class="num">${p0(r.c)}</td><td class="num ${cl(r.a)}">${p2(r.a)}</td><td class="num ${cl(r.a-.001)}">${p2(r.a-.001)}</td></tr>`).join('')}
+ $('ckb').innerHTML=cr.map(r=>`<tr><td>${lk(r.s)} ${px(r.s)} ${esc(names[r.s]||'')}</td><td class="num">${r.n}</td><td class="num"><b>${p0(r.w)}</b></td><td class="num">${p0(r.c)}</td><td class="num ${cl(r.a)}">${p2(r.a)}</td><td class="num ${cl(r.a-.001)}">${p2(r.a-.001)}</td></tr>`).join('')}
 async function check(){
  const a=slot($('ta').value),b=slot($('t_b').value),dir=+$('dir').value;$('ckw').hidden=true;$('ckn').textContent='';
  if(!(a>=0&&b<157&&a<b)){$('big').textContent='Pick two times between 09:00 and 22:00, with the second at least 5 minutes later.';return}
@@ -227,7 +229,7 @@ async function grid(){
  $('gs').innerHTML=`<span>Loss ${p2(-lim)}</span><i></i><span>Gain ${p2(lim)}</span><span>Figures in the squares are %</span>`;
  const best=G.reduce((x,y)=>y.s>x.s?y:x);gsel=best;show(best);
  const same=G.filter(g=>(g.h1>0)==(g.h2>0)).length;
- $('gn').textContent=`${s}, ${nd} trading days, ${cost?'after':'before'} costs. The best square is one pick out of ${G.length}, so some of its gain is luck. Compare the two halves of the history: a real pattern shows up in both. Here ${Math.round(100*same/G.length)}% of squares had the same sign in both halves. Blank squares would mean selling before buying${mode=='L'?'':', or too few trades'}.`;
+ $('gn').textContent=`${s}, latest price ${pr(PX[s])}, ${nd} trading days, ${cost?'after':'before'} costs. The best square is one pick out of ${G.length}, so some of its gain is luck. Compare the two halves of the history: a real pattern shows up in both. Here ${Math.round(100*same/G.length)}% of squares had the same sign in both halves. Blank squares would mean selling before buying${mode=='L'?'':', or too few trades'}.`;
 }
 function show(g){const cost=$('gc').checked?.001:0,b=G.reduce((x,y)=>y.s>x.s?y:x);
  $('gb').textContent=`${g==b?'Best square: buy':'Buy'} at ${g.ta}, sell at ${g.tb}: average ${p2(g.s)}`;
@@ -251,7 +253,7 @@ async function top10(){
  $('kb').textContent=`${t.s}: buy at ${t.ta}, sell at ${t.tb}, average ${p2(t.v-cost)} a trade`;
  $('kn').textContent=`Best of ${all.length.toLocaleString()} ticker and time combinations, ${cost?'after':'before'} costs, UK times. When the two dots sit far apart, the gain came mostly from one half of the period.`+(L?'':' The last column shows the closest hourly times over almost 3 years. That includes the last 3 months.');
  $('kt').innerHTML=`<thead><tr><th class="num">#</th><th>Ticker</th><th>Buy and sell</th><th>Average gain and each half</th><th class="num">Average</th><th class="num">Days up</th>${L?'':'<th class="num">Over 3 years</th>'}</tr></thead><tbody>`+top.map((x,i)=>{const [d0,d1]=coin(x.s)?[0,1440]:[870,1260],p=m=>(m-d0)/(d1-d0)*100,q=L?null:near(x);
-  return `<tr><td class="num">${i+1}</td><td class="nm">${lk(x.s)}<small>${esc(names[x.s]||'')}</small></td><td>${x.ta} to ${x.tb}<div class="day" aria-hidden="true"><i style="left:${p(mins(x.ta))}%;width:${p(mins(x.tb))-p(mins(x.ta))}%"></i></div></td><td><div class="plot">${z}${bar(x.v-cost)}<span class="kd h1" style="left:${X(x.h1-cost)}%"></span><span class="kd h2" style="left:${X(x.h2-cost)}%"></span></div><small>First ${p2(x.h1-cost)}, second ${p2(x.h2-cost)}</small></td><td class="num"><b class="${cl(x.v-cost)}">${p2(x.v-cost)}</b></td><td class="num">${p0(x.w)}<small>of ${x.n}</small></td>${L?'':`<td class="num">${q?`<span class="${cl(q.v-cost)}">${p2(q.v-cost)}</span><small>${q.t}</small>`:'–'}</td>`}</tr>`}).join('')+'</tbody>';
+  return `<tr><td class="num">${i+1}</td><td class="nm">${lk(x.s)} ${px(x.s)}<small>${esc(names[x.s]||'')}</small></td><td>${x.ta} to ${x.tb}<div class="day" aria-hidden="true"><i style="left:${p(mins(x.ta))}%;width:${p(mins(x.tb))-p(mins(x.ta))}%"></i></div></td><td><div class="plot">${z}${bar(x.v-cost)}<span class="kd h1" style="left:${X(x.h1-cost)}%"></span><span class="kd h2" style="left:${X(x.h2-cost)}%"></span></div><small>First ${p2(x.h1-cost)}, second ${p2(x.h2-cost)}</small></td><td class="num"><b class="${cl(x.v-cost)}">${p2(x.v-cost)}</b></td><td class="num">${p0(x.w)}<small>of ${x.n}</small></td>${L?'':`<td class="num">${q?`<span class="${cl(q.v-cost)}">${p2(q.v-cost)}</span><small>${q.t}</small>`:'–'}</td>`}</tr>`}).join('')+'</tbody>';
  const pick=[...all].sort((p,q)=>q.h1-p.h1).slice(0,10),m=k=>pick.reduce((s,x)=>s+x[k],0)/10-cost,A=m('h1'),B=m('h2'),l2=Math.min(0,A,B),r2=Math.max(0,A,B),Y=v=>(v-l2)/(r2-l2)*100;
  $('kw').textContent=`This test pretends we only had the first half of the period, takes the ten best combinations at that point, and follows them through the second half. ${B<=0?'They went on to lose money on average.':B<A/2?'Most of the gain disappeared.':'Much of the gain carried on.'}`;
  $('kp').innerHTML=[['First half, when picked',A],['Second half, what came next',B]].map(([n,v])=>`<span>${n}</span><div class="plot"><span class="z" style="left:${Y(0)}%"></span><span class="b ${v<0?'n':''}" style="left:${Y(Math.min(0,v))}%;width:${Math.abs(Y(v)-Y(0))}%"></span></div><b class="${cl(v)}">${p2(v)}</b>`).join('');
@@ -265,7 +267,7 @@ const ukAt=(s,h,m)=>{let t=new Date(`${s}T${String(h+5).padStart(2,'0')}:${Strin
 const closes=s=>ukAt(s,EARLY.includes(s)?13:16,0),weekEnd=s=>{let d=plus(s,(5-dow(s)+7)%7);while(!open(d)&&d>s)d=plus(d,-1);return d};
 const nice=s=>new Date(s+'T12:00Z').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
 const list=a=>a.map(lk).join(', '),plural=(n,w)=>n+' '+w+(n==1?'':'s');
-const item=(r,x)=>`<div class="it"><span>${lk(r.sym)}<small>${esc(r.name)}</small></span><span>${x}</span></div>`,few=(a,f,none)=>a.length?a.slice(0,6).map(f).join('')+(a.length>6?`<p class="hint" style="margin:8px 0 0">and ${a.length-6} more: ${list(a.slice(6).map(r=>r.sym))}</p>`:''):`<p class="hint">${none}</p>`;
+const item=(r,x)=>`<div class="it"><span>${lk(r.sym)} ${px(r.sym)}<small>${esc(r.name)}</small></span><span>${x}</span></div>`,few=(a,f,none)=>a.length?a.slice(0,6).map(f).join('')+(a.length>6?`<p class="hint" style="margin:8px 0 0">and ${a.length-6} more: ${list(a.slice(6).map(r=>r.sym))}</p>`:''):`<p class="hint">${none}</p>`;
 const uk=s=>s.replace(/\d{4}-\d\d-\d\d/g,day),own=()=>{try{return JSON.parse(localStorage.getItem('own')||'[]')}catch{return[]}};
 function today(now=new Date()){
  const t=now.toLocaleDateString('en-CA',{timeZone:'Europe/London'}),mine=own(),by=s=>D.rows.filter(r=>r.sig==s),nb=by('BUY').filter(r=>r.new),ns=by('SELL').filter(r=>r.new),fm=D.rows.filter(r=>r.form),C=D.chg,mv=C.moved,we=weekEnd(t),live=dow(t)%6!=0&&open(we),spy=R.SPY;
@@ -295,7 +297,7 @@ $('oi').value=own().join(', ');$('t0').onclick=()=>tab(0);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)chart(b.dataset.go)});
 let CS=null,CY=3;
 const loadC=()=>new Promise((ok,no)=>{if(window.CHARTS)return ok();const s=document.createElement('script');s.src='report_charts.js';s.onload=()=>ok();s.onerror=no;document.head.append(s)});
-const wd=w=>iso(new Date((w*7+4)*864e5)),pr=v=>'$'+v.toLocaleString('en-GB',v<1?{maximumSignificantDigits:4}:{minimumFractionDigits:2,maximumFractionDigits:2});
+const wd=w=>iso(new Date((w*7+4)*864e5));
 async function chart(s){CS=s;const r=R[s];$('ct').textContent=s+(names[s]?' – '+names[s]:'');$('cs').innerHTML=r?`<span class="sig ${r.sig}">${cap(r.sig)}</span> ${esc(uk(r.why))}. Price ${pr(r.price)}.`:'';$('cx').innerHTML='';$('cl').innerHTML='';if(!$('cd').open)$('cd').showModal();
  try{await loadC()}catch{$('cs').textContent='Could not load charts. Keep report_charts.js in the same folder as this report.';return}drawC()}
 function drawC(){const C=CHARTS[CS];if(!C||!$('cd').open)return;
